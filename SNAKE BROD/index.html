@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snakes and Ladders</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center;
+         background: linear-gradient(90deg,
+    #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #8b00ff, #ff00ff, #ff0000); }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      max-width: 600px;
+      margin: 20px auto;
+    }
+    .cell {
+      aspect-ratio: 1;
+      border: 1px solid #333;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3px;
+      box-sizing: border-box;
+      font-size: clamp(10px, 2vw, 16px);
+    }
+    .special { background: #fff2bd; }
+    .players { font-size: 1.2em; }
+    button {
+     padding: 10px 16px; font-size: 16px; cursor: pointer; font-family: Arial, sans-serif; text-align: center;
+         background: linear-gradient(90deg,
+    #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #8b00ff, #ff00ff, #ff0000);}
+  </style>
+</head>
+<body>
+    <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+  <h1>Snakes and Ladders</h1>
+  <div id="board"></div><br><br>
+  <p id="message"><strong> Player 1's turn</strong></p>
+  <button id="roll"><strong> Roll dice</strong></button>
+  <button id="reset"><strong> New game</strong></button>
+
+  <script>
+    // The board elements and all game state are stored outside the functions so
+    // the functions can update and redraw the game without reloading the page.
+    const board = document.querySelector("#board");
+    const message = document.querySelector("#message");
+
+    // Each object maps a starting square to a destination square.
+    // Ladders move a player forward, while snakes move a player backward.
+    const ladders = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 63: 81, 71: 91, 1 : 98 };
+    const snakes = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 2 };
+
+    // index 0 is Player 1 and index 1 is Player 2.
+    // A position of 0 means that the player has not left the start area.
+    let positions = [0, 0];
+    let player = 0;
+    let finished = false;
+
+    function drawBoard() {
+      board.innerHTML = "";
+
+      // Board rows are read from top to bottom (100-91 down to 10-1).
+      // A row number is odd for a right-to-left board row, so the column
+      // calculation reverses the square numbers on that row.
+      for (let row = 9; row >= 0; row--) {
+        for (let column = 0; column < 10; column++) {
+          const number = row * 10 + (row % 2 ? 10 - column : column + 1);
+          const cell = document.createElement("div");
+          cell.className = "cell";
+
+          // Highlight squares that lead to another square.
+          if (ladders[number] || snakes[number]) cell.classList.add("special");
+          const marker = ladders[number] ? `🪜→${ladders[number]}` : snakes[number] ? `🐍→${snakes[number]}` : "";
+
+          // Red represents Player 1 and blue represents Player 2.
+          const tokens = positions.map((position, index) =>
+            position === number ? (index ? "🔵" : "🔴") : ""
+          ).join("");
+
+          // innerHTML builds the visible number, special-move marker, and token.
+          cell.innerHTML = `<span>${number} ${marker}</span><span class="players">${tokens}</span>`;
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    document.querySelector("#roll").onclick = function () {
+      // Stop accepting rolls after one player reaches 100.
+      if (finished) return;
+      const roll = Math.floor(Math.random() * 6) + 1;
+      let position = positions[player] + roll;
+
+      // A roll larger than 100 is ignored, so the player must land exactly.
+      if (position <= 100) {
+        // The || operator first checks for a ladder or snake and keeps the
+        // new position unchanged when this square has no special move.
+        position = ladders[position] || snakes[position] || position;
+        positions[player] = position;
+      }
+
+      // A position of 100 ends the game for the current player.
+      if (position === 100) {
+        message.textContent = `Player ${player + 1} rolled ${roll} and wins!`;
+        finished = true;
+      } else {
+        // 1 - player switches 0 to 1 and 1 to 0.
+        player = 1 - player;
+        message.textContent = `Player ${player + 1}'s turn (rolled ${roll})`;
+      drawBoard();
+    };
+  }
+
+    document.querySelector("#reset").onclick = function () {
+      // Reset every part of the game state, then redraw the starting board.
+      positions = [0, 0];
+      player = 0;
+      finished = false;
+      message.textContent = "Player 1's turn";
+      drawBoard();
+    };
+
+    drawBoard();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      text-align: center;
+    }
+
+    .scoreboard {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+
+    #status {
+      margin: 10px 0 0;
+      font-size: 18px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .square {
+      width: 100px;
+      height: 100px;
+      border: 1px solid black;
+      background-color: #f1f1f1;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+  <div class="scoreboard">
+    X wins: <span id="xWins">0</span> <p><strong>AND</strong></p>
+    O wins: <span id="oWins">0</span>
+  </div>
+  <br> <br>
+  <p id="status">Player X's turn</p>
+
+  <div class="board">
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+    <div class="square"></div>
+  </div>
+
+  <script>
+    // Get all the squares and the text on the page.
+    const squares = document.querySelectorAll(".square");
+    const statusText = document.getElementById("status");
+    const xWinsText = document.getElementById("xWins");
+    const oWinsText = document.getElementById("oWins");
+
+    // These are all the ways to get 3 in a row.
+    const winLines = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+
+    let currentPlayer = "X";
+    let xWins = 0;
+    let oWins = 0;
+    let gameFinished = false;
+
+    function checkWin(player) {
+      // Look at every winning line.
+      for (let i = 0; i < winLines.length; i++) {
+        const line = winLines[i];
+        const first = line[0];
+        const second = line[1];
+        const third = line[2];
+
+        // If all 3 squares have the same player, that player wins.
+        if (
+          squares[first].textContent === player &&
+          squares[second].textContent === player &&
+          squares[third].textContent === player
+        ) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function checkDraw() {
+      // If every square is full and nobody won, it is a draw.
+      for (let i = 0; i < squares.length; i++) {
+        if (squares[i].textContent === "") {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function resetBoard() {
+      // Clear all squares to start a new game.
+      for (let i = 0; i < squares.length; i++) {
+        squares[i].textContent = "";
+      }
+
+      currentPlayer = "X";
+      gameFinished = false;
+      statusText.textContent = "Player X's turn";
+    }
+
+    function handleSquareClick(square) {
+      // Do nothing if the game is finished or the square is already used.
+      if (gameFinished || square.textContent !== "") {
+        return;
+      }
+
+      // Put the current player's mark in the square.
+      square.textContent = currentPlayer;
+
+      // Check if the current player won.
+      if (checkWin(currentPlayer)) {
+        gameFinished = true;
+
+        if (currentPlayer === "X") {
+          xWins = xWins + 1;
+          xWinsText.textContent = xWins;
+        } else {
+          oWins = oWins + 1;
+          oWinsText.textContent = oWins;
+        }
+
+        statusText.textContent = "Player " + currentPlayer + " wins!";
+        setTimeout(resetBoard, 1000);
+        return;
+      }
+
+      // Check if the board is full with no winner.
+      if (checkDraw()) {
+        gameFinished = true;
+        statusText.textContent = "Draw!";
+        setTimeout(resetBoard, 1000);
+        return;
+      }
+
+      // Switch to the other player.
+      if (currentPlayer === "X") {
+        currentPlayer = "O";
+      } else {
+        currentPlayer = "X";
+      }
+
+      statusText.textContent = "Player " + currentPlayer + "'s turn";
+    }
+
+    // Make each square listen for a click.
+    for (let i = 0; i < squares.length; i++) {
+      squares[i].addEventListener("click", function () {
+        handleSquareClick(squares[i]);
+      });
+    }
+  </script>
+</body>
+</html>

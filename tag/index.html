@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAG</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #dff4ff;
+        }
+        button {
+            margin: 5px;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+        #notes {
+            max-width: 700px;
+            margin: 8px auto;
+        }
+        #game {
+            display: none;
+            position: relative;
+            width: 900px;
+            max-width: 95vw;
+            height: 500px;
+            max-height: 65vh;
+            margin: 8px auto;
+            overflow: hidden;
+            border: 3px solid #333;
+            background: linear-gradient(#86cdf1 0 65%, #67bd66 65%);
+        }
+        .player {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #222;
+            border-radius: 50%;
+            background: #38a4ef;
+            transform: translate(-50%, -50%);
+        }
+        .player.tagger {
+            background: #ef3030;
+        }
+        .name {
+            position: absolute;
+            bottom: 46px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        #status {
+            min-height: 24px;
+            font-weight: bold;
+        }
+        #timer {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+    <h1>TAG</h1>
+    <p id="question">Do you know how to play tag?</p>
+    <button id="yes">YES</button>
+    <button id="no">NO</button>
+    <button id="start">START</button>
+
+    <p id="notes"><strong>
+        A = left | D = right | W = up | S = down | Q = jump<br>
+        Red players are the tagger. Get close to someone to tag them.<br>
+        After a tag, the new tagger has 5 seconds of safety. There are 4 AI players.
+        </strong>
+    </p>
+
+    <div id="status"></div>
+    <div id="game"><div id="timer"></div></div>
+    <button id="restart" style="display:none">PLAY AGAIN</button>
+
+    <script>
+        const game = document.getElementById("game");
+        const status = document.getElementById("status");
+        const timer = document.getElementById("timer");
+        const restart = document.getElementById("restart");
+        const keys = {};
+        let players = [];
+        let tagger = 0;
+        let safeUntil = 0;
+        let running = false;
+
+        document.getElementById("yes").onclick = () => {
+            document.getElementById("notes").style.fontWeight = "normal";
+        };
+        document.getElementById("no").onclick = () => {
+            document.getElementById("notes").style.fontWeight = "bold";
+        };
+
+        window.addEventListener("keydown", event => {
+            const key = event.key.toLowerCase();
+            if ("adwsq".includes(key)) event.preventDefault();
+            keys[key] = true;
+        });
+        window.addEventListener("keyup", event => {
+            keys[event.key.toLowerCase()] = false;
+        });
+
+        function start() {
+            running = true;
+            document.getElementById("question").style.display = "none";
+            document.getElementById("yes").style.display = "none";
+            document.getElementById("no").style.display = "none";
+            document.getElementById("start").style.display = "none";
+            restart.style.display = "none";
+            game.style.display = "block";
+            game.querySelectorAll(".player").forEach(player => player.remove());
+
+            players = [];
+            tagger = Math.floor(Math.random() * 5);
+            safeUntil = performance.now() + 5000;
+
+            for (let i = 0; i < 5; i++) {
+                const element = document.createElement("div");
+                element.className = "player";
+                element.innerHTML = '<div class="name">' + (i === 0 ? "YOU" : "AI " + i) + "</div>";
+                game.appendChild(element);
+                players.push({
+                    element,
+                    x: 10 + i * 20,
+                    y: 72,
+                    dx: (Math.random() - 0.5) * 0.3,
+                    dy: (Math.random() - 0.5) * 0.2,
+                    jump: 0
+                });
+            }
+            updateTagger();
+            requestAnimationFrame(loop);
+        }
+
+        function updateTagger() {
+            players.forEach((player, i) => {
+                player.element.classList.toggle("tagger", i === tagger);
+            });
+            status.textContent = tagger === 0 ? "YOU are red!" : "Player " + tagger + " is red!";
+        }
+
+        function makeTag(newTagger) {
+            if (performance.now() < safeUntil) return;
+            tagger = newTagger;
+            safeUntil = performance.now() + 5000;
+            updateTagger();
+        }
+
+        function loop(now) {
+            if (!running) return;
+            const you = players[0];
+
+            if (keys.a) you.x -= 0.6;
+            if (keys.d) you.x += 0.6;
+            if (keys.w) you.y -= 0.6;
+            if (keys.s) you.y += 0.6;
+            if (keys.q && you.jump === 0) you.jump = now;
+
+            you.x = Math.max(3, Math.min(97, you.x));
+            you.y = Math.max(68, Math.min(92, you.y));
+
+            for (let i = 1; i < players.length; i++) {
+                const ai = players[i];
+                ai.x += ai.dx;
+                ai.y += ai.dy;
+                if (ai.x < 3 || ai.x > 97) ai.dx *= -1;
+                if (ai.y < 68 || ai.y > 92) ai.dy *= -1;
+
+                if (i === tagger) {
+                    const dx = you.x - ai.x;
+                    const dy = you.y - ai.y;
+                    const distance = Math.hypot(dx, dy) || 1;
+                    ai.x += dx / distance * 0.15;
+                    ai.y += dy / distance * 0.15;
+                }
+            }
+
+            if (tagger === 0) {
+                for (let i = 1; i < players.length; i++) {
+                    if (Math.hypot(you.x - players[i].x, you.y - players[i].y) < 6) {
+                        makeTag(i);
+                        break;
+                    }
+                }
+            } else {
+                const current = players[tagger];
+                for (let i = 0; i < players.length; i++) {
+                    if (i !== tagger &&
+                        Math.hypot(current.x - players[i].x, current.y - players[i].y) < 6) {
+                        makeTag(i);
+                        break;
+                    }
+                }
+            }
+
+            players.forEach(player => {
+                let jumpHeight = 0;
+                if (player.jump) {
+                    const elapsed = now - player.jump;
+                    if (elapsed < 500) {
+                        jumpHeight = Math.sin(elapsed / 500 * Math.PI) * 35;
+                    } else {
+                        player.jump = 0;
+                    }
+                }
+                player.element.style.left = player.x + "%";
+                player.element.style.top = (player.y - jumpHeight / game.clientHeight * 100) + "%";
+            });
+
+            timer.textContent = performance.now() < safeUntil
+                ? "SAFE " + Math.ceil((safeUntil - performance.now()) / 1000)
+                : "";
+            requestAnimationFrame(loop);
+        }
+
+        document.getElementById("start").onclick = start;
+        restart.onclick = start;
+    </script>
+</body>
+</html>

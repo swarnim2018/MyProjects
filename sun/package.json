@@ -1,0 +1,11 @@
+{
+  "name": "sun-clicks",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ping-pong</title>
+  <style>
+    body {
+      margin: 0;
+      background: lightblue;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 10px 0 5px;
+    }
+
+    .score {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      background: white;
+      border: 4px solid black;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .help {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 8px 16px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+    <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+  <h1>Ping-pong</h1>
+  <div class="score">
+    Player 1 (Human): <span id="p1">0</span> |
+    Player 2 (AI): <span id="p2">0</span>
+  </div>
+
+  <canvas id="game" width="800" height="400"></canvas>
+  <div class="help">Use W (up) and S (down) to move Player 1.</div>
+  <button id="startBtn">Start / Pause</button>
+
+  <script>
+    // Get the game box and the drawing tools
+    var canvas = document.getElementById("game");
+    var ctx = canvas.getContext("2d");
+
+    // Show the score numbers on the page
+    var p1Text = document.getElementById("p1");
+    var p2Text = document.getElementById("p2");
+    var startBtn = document.getElementById("startBtn");
+
+    // Game on or off
+    var playing = false;
+
+    // Scores
+    var p1Score = 0;
+    var p2Score = 0;
+
+    // Paddles (the [] players)
+    var paddleWidth = 15;
+    var paddleHeight = 80;
+
+    var p1 = { x: 20, y: 160 };                 // left paddle
+    var p2 = { x: canvas.width - 35, y: 160 };  // right paddle (AI)
+
+    // Ball
+    var ball = { x: 400, y: 200, size: 10, xSpeed: 12, ySpeed: 18 };
+
+    // Keys pressed
+    var keys = {};
+
+    // AI random movement
+    var aiMove = 0;      // -1 up, 0 stop, 1 down
+    var aiTimer = 0;     // when it reaches 0, pick a new random move
+
+    function resetBall() {
+      ball.x = canvas.width / 2;
+      ball.y = canvas.height / 2;
+      // Pick left or right randomly
+      ball.xSpeed = Math.random() < 0.5 ? -4 : 4;
+      // Pick up or down randomly
+      ball.ySpeed = (Math.random() * 6) - 3; // between -3 and 3
+      if (ball.ySpeed === 0) ball.ySpeed = 2;
+    }
+
+    function draw() {
+      // Clear the screen
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw middle line
+      ctx.fillStyle = "gray";
+      for (var y = 0; y < canvas.height; y += 20) {
+        ctx.fillRect(canvas.width / 2 - 2, y, 4, 10);
+      }
+
+      // Draw paddles
+      ctx.fillStyle = "black";
+      ctx.fillRect(p1.x, p1.y, paddleWidth, paddleHeight);
+      ctx.fillRect(p2.x, p2.y, paddleWidth, paddleHeight);
+
+      // Draw ball
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      // If paused, show message
+      if (!playing) {
+        ctx.fillStyle = "blue";
+        ctx.font = "30px Arial";
+        ctx.fillText("Press Start / Pause", 260, 300);
+      }
+    }
+
+    function movePlayer1() {
+      if (keys["w"]) {
+        p1.y = p1.y - 5;
+      }
+      if (keys["s"]) {
+        p1.y = p1.y + 5;
+      }
+
+      // Keep paddle inside the screen
+      if (p1.y < 0) p1.y = 0;
+      if (p1.y + paddleHeight > canvas.height) p1.y = canvas.height - paddleHeight;
+    }
+
+    function moveAI() {
+      // Pick a random move every so often
+      aiTimer = aiTimer - 1;
+      if (aiTimer <= 0) {
+        var choices = [-1, 0, 1];
+        aiMove = choices[Math.floor(Math.random() * choices.length)];
+        aiTimer = Math.floor(Math.random() * 30) + 10; // change after a short random time
+      }
+
+      p2.y = p2.y + aiMove * 4;
+
+      // Keep paddle inside the screen
+      if (p2.y < 0) p2.y = 0;
+      if (p2.y + paddleHeight > canvas.height) p2.y = canvas.height - paddleHeight;
+    }
+
+    function moveBall() {
+      ball.x = ball.x + ball.xSpeed;
+      ball.y = ball.y + ball.ySpeed;
+
+      // Bounce on top and bottom
+      if (ball.y - ball.size <= 0) {
+        ball.y = ball.size;
+        ball.ySpeed = -ball.ySpeed;
+      }
+      if (ball.y + ball.size >= canvas.height) {
+        ball.y = canvas.height - ball.size;
+        ball.ySpeed = -ball.ySpeed;
+      }
+
+      // Bounce on Player 1 paddle
+      if (
+        ball.x - ball.size <= p1.x + paddleWidth &&
+        ball.x + ball.size >= p1.x &&
+        ball.y >= p1.y &&
+        ball.y <= p1.y + paddleHeight &&
+        ball.xSpeed < 0
+      ) {
+        ball.x = p1.x + paddleWidth + ball.size;
+        ball.xSpeed = -ball.xSpeed;
+      }
+
+      // Bounce on Player 2 paddle (AI)
+      if (
+        ball.x + ball.size >= p2.x &&
+        ball.x - ball.size <= p2.x + paddleWidth &&
+        ball.y >= p2.y &&
+        ball.y <= p2.y + paddleHeight &&
+        ball.xSpeed > 0
+      ) {
+        ball.x = p2.x - ball.size;
+        ball.xSpeed = -ball.xSpeed;
+      }
+
+      // Ball goes past left side: Player 2 gets a point
+      if (ball.x < 0) {
+        p2Score = p2Score + 1;
+        p2Text.textContent = p2Score;
+        resetBall();
+      }
+
+      // Ball goes past right side: Player 1 gets a point
+      if (ball.x > canvas.width) {
+        p1Score = p1Score + 1;
+        p1Text.textContent = p1Score;
+        resetBall();
+      }
+    }
+
+    function update() {
+      if (playing) {
+        movePlayer1();
+        moveAI();
+        moveBall();
+      }
+      draw();
+      requestAnimationFrame(update);
+    }
+
+    // Keyboard controls
+    window.addEventListener("keydown", function (e) {
+      keys[e.key.toLowerCase()] = true;
+    });
+
+    window.addEventListener("keyup", function (e) {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // Start and pause button
+    startBtn.addEventListener("click", function () {
+      playing = !playing;
+    });
+
+    // Start the game loop
+    resetBall();
+    draw();
+    update();
+  </script>
+</body>
+</html>

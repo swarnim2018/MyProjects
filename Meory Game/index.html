@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory game</title>
+    <style>
+        body {
+            margin: 20px;
+            min-height: 100vh;
+            background: #f7fbf4;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        #game {
+            display: grid;
+            grid-template-columns: repeat(7, 70px);
+            gap: 10px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .card {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #78a765;
+            border-radius: 8px;
+            background: #d6f7ca;
+            font-size: 32px;
+            cursor: pointer;
+        }
+
+        .card.open,
+        .card.matched {
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+    <h1>Memory Game</h1>
+    <p id="status">Find all the pairs</p>
+    <div id="game"></div>
+    <button id="restart">Restart</button>
+    <script src="script.js"></script>
+</body>
+</html>

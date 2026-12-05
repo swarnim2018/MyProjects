@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoot the target</title>
+  <style>
+    :root {
+      --ink: #f7f5eb;
+      --gold: #f0b35a;
+      --panel: #171914;
+      --line: rgba(247, 245, 235, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: #7e4c29;
+    }
+
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255, 218, 139, 0.25), transparent 22%),
+        linear-gradient(180deg, #b56e3b 0 56%, #5e3d26 56% 62%, #3d2a1d 62%);
+    }
+
+    #game::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background:
+        repeating-linear-gradient(8deg, transparent 0 28px, rgba(66, 38, 20, 0.22) 29px 31px),
+        repeating-linear-gradient(92deg, transparent 0 44px, rgba(255, 228, 174, 0.12) 45px 47px);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 3;
+      left: 24px;
+      right: 24px;
+      top: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      pointer-events: none;
+    }
+
+    .brand {
+      margin: 4px 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      text-shadow: 0 2px 8px #3b2518;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      justify-self: center;
+    }
+
+    .stat {
+      min-width: 88px;
+      height: 58px;
+      padding: 8px 12px 6px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(24, 26, 20, 0.88);
+      box-shadow: 0 8px 24px rgba(35, 22, 12, 0.25);
+      backdrop-filter: blur(8px);
+    }
+
+    .stat small {
+      display: block;
+      margin-bottom: 2px;
+      color: #bbbdaa;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      font-family: Georgia, serif;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .weapon-select {
+      justify-self: end;
+      display: flex;
+      pointer-events: auto;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(24, 26, 20, 0.88);
+      box-shadow: 0 8px 24px rgba(35, 22, 12, 0.25);
+    }
+
+    .weapon {
+      width: 82px;
+      height: 48px;
+      border: 0;
+      border-radius: 6px;
+      color: #aeb0a1;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .weapon.active {
+      color: #25231c;
+      background: var(--gold);
+    }
+
+    .weapon-icon {
+      display: block;
+      height: 21px;
+      margin-bottom: 1px;
+      font-family: Georgia, serif;
+      font-size: 21px;
+      line-height: 18px;
+    }
+
+    #timingMeter {
+      position: absolute;
+      z-index: 4;
+      left: 24px;
+      bottom: 76px;
+      display: none;
+      width: 118px;
+      padding: 12px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(24, 26, 20, 0.9);
+      box-shadow: 0 8px 24px rgba(35, 22, 12, 0.25);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #game.playing #timingMeter { display: flex; }
+
+    .meter-heading {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .meter-track {
+      position: relative;
+      width: 42px;
+      height: 190px;
+      overflow: visible;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      background: linear-gradient(to top, #d74c42 0%, #ed9f45 36%, #ed9f45 66%, #52c777 100%);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.24);
+    }
+
+    .meter-marker {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 58px;
+      height: 8px;
+      border: 2px solid #fff9e8;
+      border-radius: 5px;
+      background: #171914;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+      transform: translate(-50%, 50%);
+      pointer-events: none;
+    }
+
+    .meter-result {
+      min-height: 14px;
+      color: #d3d2c4;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    #timingMeter:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    #upgradeShop {
+      position: absolute;
+      z-index: 4;
+      right: 24px;
+      bottom: 76px;
+      display: none;
+      width: 220px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(24, 26, 20, 0.92);
+      box-shadow: 0 8px 24px rgba(35, 22, 12, 0.25);
+    }
+
+    #game.playing #upgradeShop { display: block; }
+
+    #matchLabels {
+      position: absolute;
+      z-index: 2;
+      inset: 92px 0 auto;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      pointer-events: none;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px #3b2518;
+    }
+
+    #game.match #matchLabels { display: grid; }
+
+    .match-label {
+      padding: 8px;
+      background: rgba(24, 26, 20, 0.62);
+    }
+
+    .match-label span {
+      display: block;
+      margin-top: 3px;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .shop-heading {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .upgrade-button {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 6px;
+      padding: 7px 9px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #262920;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .upgrade-button:not(:disabled):hover { background: #34372b; }
+
+    .upgrade-button:disabled {
+      color: #77796d;
+      cursor: not-allowed;
+    }
+
+    .upgrade-info strong,
+    .upgrade-info small { display: block; }
+
+    .upgrade-info strong { font-size: 11px; }
+    .upgrade-info small { margin-top: 2px; color: #b6b7a9; font-size: 9px; }
+    .upgrade-cost { color: var(--gold); font-size: 10px; font-weight: 900; white-space: nowrap; }
+
+    #startScreen {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(29, 27, 20, 0.32);
+      backdrop-filter: blur(3px);
+    }
+
+    #startScreen.hidden { display: none; }
+
+    .card {
+      width: min(440px, calc(100vw - 32px));
+      padding: 38px 42px 34px;
+      text-align: center;
+      border: 1px solid rgba(247, 245, 235, 0.16);
+      border-radius: 14px;
+      background: rgba(23, 25, 20, 0.94);
+      box-shadow: 0 24px 80px rgba(24, 15, 8, 0.42);
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0 10px;
+      font-family: Georgia, serif;
+      font-size: clamp(38px, 7vw, 62px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .card p {
+      margin: 12px auto 24px;
+      color: #bebfac;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    #startButton {
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 7px;
+      color: #25231c;
+      background: var(--gold);
+      font-family: inherit;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(240, 179, 90, 0.18);
+    }
+
+    #startButton:hover { background: #ffc875; }
+
+    @media (max-width: 700px) {
+      .hud { left: 10px; right: 10px; top: 10px; grid-template-columns: 1fr; justify-items: center; }
+      .brand { display: none; }
+      .stats { grid-column: 1; grid-row: 1; justify-self: center; gap: 4px; }
+      .stat { min-width: 54px; height: 52px; padding: 7px 5px 5px; }
+      .stat strong { font-size: 21px; }
+      .weapon-select { grid-column: 1; grid-row: 2; justify-self: center; margin-top: 6px; }
+      .weapon { width: 50px; }
+      #matchLabels { inset: 126px 0 auto; font-size: 10px; }
+      .match-label { padding: 6px 2px; }
+      .match-label span { font-size: 18px; }
+      #timingMeter { left: 10px; bottom: 72px; width: 96px; padding: 9px; }
+      .meter-track { height: 150px; }
+      #upgradeShop { right: 10px; bottom: 72px; width: 165px; padding: 8px; }
+      .upgrade-button { min-height: 44px; padding: 6px; gap: 4px; }
+    }
+
+    @media (max-width: 380px) {
+      .stats { gap: 3px; }
+      .stat { min-width: 49px; }
+      .weapon { width: 44px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <canvas id="canvas"></canvas>
+
+    <header class="hud">
+      <div class="brand">The Long Range</div>
+      <div class="stats">
+        <div class="stat"><small>Coins</small><strong id="coins">0</strong></div>
+        <div class="stat"><small>Time</small><strong id="time">100</strong></div>
+        <div class="stat"><small>Shots</small><strong id="shots">0</strong></div>
+        <div class="stat"><small>Range</small><strong id="distance">25m</strong></div>
+        <div class="stat"><small>Best</small><strong id="bestScore">0</strong></div>
+        <div class="stat"><small>Match in</small><strong id="roundsLeft">3</strong></div>
+      </div>
+      <div class="weapon-select" aria-label="Choose weapon">
+        <button class="weapon active" data-weapon="bow">
+          <span class="weapon-icon">↗</span>Bow
+        </button>
+        <button class="weapon" data-weapon="crossbow">
+          <span class="weapon-icon">➜</span>Crossbow
+        </button>
+      </div>
+    </header>
+
+    <div id="matchLabels" aria-hidden="true">
+      <div class="match-label">Human</div>
+      <div class="match-label">
+        AI <span id="aiScore">0</span>
+        <small>Strength Lv <span id="aiStrengthLevel">0</span> · Luck Lv <span id="aiLuckLevel">0</span></small>
+      </div>
+    </div>
+
+    <button id="timingMeter" type="button" aria-label="Shoot using the moving timing meter">
+      <span class="meter-heading">Click to shoot</span>
+      <span class="meter-track" aria-hidden="true">
+        <span class="meter-marker" id="meterMarker"></span>
+      </span>
+      <span class="meter-result" id="meterResult">Ready</span>
+    </button>
+
+    <aside id="upgradeShop" aria-label="Upgrades">
+      <h2 class="shop-heading">Spend coins</h2>
+      <button class="upgrade-button" id="strengthUpgrade" type="button">
+        <span class="upgrade-info">
+          <strong>Strength · Lv <span id="strengthLevel">0</span></strong>
+          <small id="strengthEffect">More coins per hit</small>
+        </span>
+        <span class="upgrade-cost" id="strengthCost"></span>
+      </button>
+      <button class="upgrade-button" id="luckUpgrade" type="button">
+        <span class="upgrade-info">
+          <strong>Luck · Lv <span id="luckLevel">0</span></strong>
+          <small id="luckEffect">Makes green easier to hit</small>
+        </span>
+        <span class="upgrade-cost" id="luckCost"></span>
+      </button>
+    </aside>
+
+    <section id="startScreen">
+      <div class="card">
+        <div class="eyebrow">Range trial</div>
+        <h1 id="screenTitle">Bullseye</h1>
+        <p id="screenText">Complete 3 practice rounds to unlock the match. Choose a weapon, then click the moving meter to shoot. Green scores 100 and moves you toward 100m; orange scores 75, red scores 50. Earn coins to buy upgrades.</p>
+        <button id="startButton">Begin trial</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const coinsEl = document.getElementById("coins");
+    const bestScoreEl = document.getElementById("bestScore");
+    const timeEl = document.getElementById("time");
+    const shotsEl = document.getElementById("shots");
+    const distanceEl = document.getElementById("distance");
+    const meterMarker = document.getElementById("meterMarker");
+    const meterTrack = document.querySelector(".meter-track");
+    const meterResult = document.getElementById("meterResult");
+    const startScreen = document.getElementById("startScreen");
+    const startButton = document.getElementById("startButton");
+    const screenTitle = document.getElementById("screenTitle");
+    const screenText = document.getElementById("screenText");
+    const roundsLeftEl = document.getElementById("roundsLeft");
+    const aiScoreEl = document.getElementById("aiScore");
+    const bestScoreStorageKey = "theLongRangeBestScore";
+    const savedBestScore = localStorage.getItem(bestScoreStorageKey);
+
+    let weapon = "bow";
+    let coins = 0;
+    let bestScore = 0;
+    if (savedBestScore !== null) {
+      const parsedBestScore = Number(savedBestScore);
+      if (Number.isFinite(parsedBestScore) && parsedBestScore >= 0) {
+        bestScore = parsedBestScore;
+      } else {
+        console.warn("Ignoring invalid saved best score.");
+      }
+    }
+    bestScoreEl.textContent = bestScore;
+    let roundEarnings = 0;
+    let shots = 0;
+    let hits = 0;
+    let strengthLevel = 0;
+    let luckLevel = 0;
+    let timeLeft = 100;
+    let playing = false;
+    let lastFrame = 0;
+    let timer = null;
+    let gameMode = "practice";
+    let practiceRound = 1;
+    let aiScore = 0;
+    let aiShotTimer = 0;
+    let aiShotDelay = 1.8;
+    let aiStrengthLevel = 0;
+    let aiLuckLevel = 0;
+    let roundTime = 0;
+    let aim = { x: 0, y: 0 };
+    let projectiles = [];
+    let aiProjectiles = [];
+    let impacts = [];
+    let target = { x: 0, y: 0, radius: 74 };
+    let aiTarget = { x: 0, y: 0, radius: 74 };
+    let distanceIndex = 0;
+    let meterValue = 0.5;
+
+    const distances = [25, 50, 75, 100];
+    const targetSizes = [74, 60, 48, 38];
+
+    function greenThreshold() {
+      return 0.7 / (1 + luckLevel * 0.12);
+    }
+
+    function redThreshold() {
+      return 0.36 / (1 + luckLevel * 0.12);
+    }
+
+    function updateShop() {
+      const strengthPrice = 100 + strengthLevel * 100;
+      const luckPrice = 150 + luckLevel * 100;
+
+      document.getElementById("strengthLevel").textContent = strengthLevel;
+      document.getElementById("luckLevel").textContent = luckLevel;
+      document.getElementById("strengthEffect").textContent = strengthLevel
+        ? `+${strengthLevel * 25}% coins per hit`
+        : "More coins per hit";
+      document.getElementById("luckEffect").textContent = luckLevel
+        ? "Green zone gets bigger each level"
+        : "Makes green easier to hit";
+
+      const strengthButton = document.getElementById("strengthUpgrade");
+      const luckButton = document.getElementById("luckUpgrade");
+      const strengthCost = document.getElementById("strengthCost");
+      const luckCost = document.getElementById("luckCost");
+
+      strengthCost.textContent = `${strengthPrice} coins`;
+      luckCost.textContent = `${luckPrice} coins`;
+      strengthButton.disabled = !playing || coins < strengthPrice;
+      luckButton.disabled = !playing || coins < luckPrice;
+
+      const threshold = greenThreshold();
+      const redLimit = redThreshold() * 100;
+      const greenLimit = threshold * 100;
+      meterTrack.style.background = `linear-gradient(to top, #d74c42 0%, #d74c42 ${redLimit}%, #ed9f45 ${redLimit}%, #ed9f45 ${greenLimit}%, #52c777 ${greenLimit}%, #52c777 100%)`;
+    }
+
+    function buyUpgrade(type) {
+      if (!playing) return;
+
+      if (type === "strength") {
+        const price = 100 + strengthLevel * 100;
+        if (coins >= price) {
+          coins -= price;
+          strengthLevel++;
+        }
+      } else if (type === "luck") {
+        const price = 150 + luckLevel * 100;
+        if (coins >= price) {
+          coins -= price;
+          luckLevel++;
+        }
+      }
+
+      coinsEl.textContent = coins;
+      updateShop();
+    }
+
+    document.getElementById("strengthUpgrade").addEventListener("click", () => buyUpgrade("strength"));
+    document.getElementById("luckUpgrade").addEventListener("click", () => buyUpgrade("luck"));
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!aim.x) aim = { x: innerWidth / 2, y: innerHeight / 2 };
+      target.x = innerWidth / 2;
+      target.y = Math.max(210, innerHeight * 0.46);
+    }
+
+    function resetTarget() {
+      target.x = gameMode === "match" ? innerWidth / 4 : innerWidth / 2;
+      target.y = Math.max(210, innerHeight * 0.46);
+      distanceIndex = 0;
+      target.radius = targetSizes[distanceIndex];
+      distanceEl.textContent = `${distances[distanceIndex]}m`;
+      aiTarget.x = innerWidth * 0.75;
+      aiTarget.y = target.y;
+      aiTarget.radius = target.radius;
+    }
+
+    function begin() {
+      if (practiceRound > 3 && gameMode !== "match") {
+        gameMode = "match";
+        document.getElementById("game").classList.add("match");
+      }
+      if (gameMode === "match") {
+        coins = 0;
+        strengthLevel = 0;
+        luckLevel = 0;
+        aiStrengthLevel = Math.floor(Math.random() * 3);
+        aiLuckLevel = Math.floor(Math.random() * 3);
+        document.getElementById("aiStrengthLevel").textContent = aiStrengthLevel;
+        document.getElementById("aiLuckLevel").textContent = aiLuckLevel;
+      }
+      shots = 0;
+      hits = 0;
+      roundEarnings = 0;
+      timeLeft = 100;
+      roundTime = 0;
+      aiScore = 0;
+      aiShotTimer = 0;
+      aiShotDelay = 1.2 + Math.random() * 1.2;
+      playing = true;
+      projectiles = [];
+      aiProjectiles = [];
+      impacts = [];
+      resetTarget();
+      coinsEl.textContent = coins;
+      shotsEl.textContent = "0";
+      timeEl.textContent = "100";
+      aiScoreEl.textContent = "0";
+      meterResult.textContent = "Ready";
+      meterResult.style.color = "";
+      document.getElementById("game").classList.add("playing");
+      startScreen.classList.add("hidden");
+      updateShop();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      playing = false;
+      document.getElementById("game").classList.remove("playing");
+      clearInterval(timer);
+      const accuracy = shots ? Math.round((hits / shots) * 100) : 0;
+      if (gameMode === "match") {
+        const won = roundEarnings > aiScore;
+        if (won) {
+          coins += 5000;
+          roundEarnings += 5000;
+          bestScore += 5000;
+          bestScoreEl.textContent = bestScore;
+          localStorage.setItem(bestScoreStorageKey, String(bestScore));
+          coinsEl.textContent = coins;
+        }
+        screenTitle.textContent = won ? "Match Won!" : roundEarnings === aiScore ? "Match Tied" : "Match Lost";
+        screenText.textContent = won
+          ? `You beat the AI ${roundEarnings - 5000} to ${aiScore} and earned a 5,000-coin bonus! Your best score is now ${bestScore}. Accuracy: ${accuracy}%.`
+          : `The AI scored ${aiScore} to your ${roundEarnings}. Win the match to earn a 5,000-coin bonus. Accuracy: ${accuracy}%.`;
+        startButton.textContent = "Play match again";
+      } else {
+        roundsLeftEl.textContent = String(Math.max(0, 3 - practiceRound));
+        if (practiceRound < 3) {
+          screenTitle.textContent = `Practice ${practiceRound} Complete`;
+          screenText.textContent = `You earned ${roundEarnings} coins this round. ${3 - practiceRound} practice round${practiceRound === 2 ? "" : "s"} remain before the match. Best score: ${bestScore} coins. Accuracy: ${accuracy}%.`;
+          practiceRound++;
+          startButton.textContent = `Start practice ${practiceRound}`;
+        } else {
+          practiceRound = 4;
+          roundsLeftEl.textContent = "0";
+          screenTitle.textContent = "Practice Complete";
+          screenText.textContent = `You earned ${roundEarnings} coins this round. The match is ready: beat the AI to earn a 5,000-coin bonus. Best score: ${bestScore} coins. Accuracy: ${accuracy}%.`;
+          startButton.textContent = "Start match";
+        }
+      }
+      startScreen.classList.remove("hidden");
+      updateShop();
+    }
+
+    document.querySelectorAll(".weapon").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".weapon").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        weapon = button.dataset.weapon;
+      });
+    });
+
+    startButton.addEventListener("click", begin);
+    document.getElementById("timingMeter").addEventListener("click", () => {
+      if (playing) shoot(target.x, target.y);
+    });
+
+    canvas.addEventListener("mousemove", event => {
+      const rect = canvas.getBoundingClientRect();
+      aim.x = event.clientX - rect.left;
+      aim.y = event.clientY - rect.top;
+    });
+
+    canvas.addEventListener("pointerdown", event => {
+      if (!playing) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (gameMode === "match" && x >= innerWidth / 2) return;
+      shoot(x, y);
+    });
+
+    function shoot(x, y) {
+      shots++;
+      shotsEl.textContent = shots;
+
+      const origin = { x: innerWidth * (gameMode === "match" ? 0.25 : 0.5), y: innerHeight - 34 };
+      const dx = x - origin.x;
+      const dy = y - origin.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const speed = weapon === "crossbow" ? 920 : 720;
+      projectiles.push({
+        x: origin.x,
+        y: origin.y,
+        vx: dx / distance * speed,
+        vy: dy / distance * speed,
+        life: 1.8,
+        weapon
+      });
+
+      const hitDistance = Math.hypot(x - target.x, y - target.y);
+      const hit = hitDistance < target.radius;
+      const threshold = greenThreshold();
+      const redLimit = redThreshold();
+      const grade = meterValue >= threshold
+        ? { name: "Green", points: 100, color: "#66dc8a" }
+        : meterValue >= redLimit
+          ? { name: "Orange", points: 75, color: "#f0a64f" }
+          : { name: "Red", points: 50, color: "#ed6a5e" };
+      const points = hit ? Math.round(grade.points * (1 + strengthLevel * 0.25)) : 0;
+
+      impacts.push({ x, y, points, life: 0.75, size: weapon === "crossbow" ? 12 : 9 });
+      if (hit) {
+        hits++;
+        coins += points;
+        roundEarnings += points;
+        coinsEl.textContent = coins;
+        if (roundEarnings > bestScore) {
+          bestScore = roundEarnings;
+          bestScoreEl.textContent = bestScore;
+          localStorage.setItem(bestScoreStorageKey, String(bestScore));
+        }
+        meterResult.textContent = `${grade.name} +${points}`;
+        meterResult.style.color = grade.color;
+        if (meterValue >= threshold && distanceIndex < distances.length - 1) {
+          distanceIndex++;
+          target.radius = targetSizes[distanceIndex];
+          distanceEl.textContent = `${distances[distanceIndex]}m`;
+        }
+        updateShop();
+      } else {
+        meterResult.textContent = "Miss";
+        meterResult.style.color = "#d3d2c4";
+      }
+    }
+
+    function aiShoot() {
+      const origin = { x: innerWidth * 0.75, y: innerHeight - 34 };
+      const hitChance = Math.min(0.95, 0.82 + aiLuckLevel * 0.06);
+      const hit = Math.random() < hitChance;
+      let points = 0;
+      let impactX = aiTarget.x;
+      let impactY = aiTarget.y;
+
+      if (hit) {
+        const hitRoll = Math.random();
+        points = hitRoll < 0.25 ? 50 : hitRoll < 0.65 ? 75 : 100;
+        points = Math.round(points * (1 + aiStrengthLevel * 0.25));
+        const spread = aiTarget.radius * (points === 100 ? 0.55 : points === 75 ? 0.8 : 1);
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * spread;
+        impactX += Math.cos(angle) * distance;
+        impactY += Math.sin(angle) * distance;
+      } else {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = aiTarget.radius * (1.1 + Math.random() * 0.8);
+        impactX += Math.cos(angle) * distance;
+        impactY += Math.sin(angle) * distance;
+      }
+
+      const dx = impactX - origin.x;
+      const dy = impactY - origin.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const speed = weapon === "crossbow" ? 920 : 720;
+      aiProjectiles.push({
+        x: origin.x,
+        y: origin.y,
+        vx: dx / distance * speed,
+        vy: dy / distance * speed,
+        life: 1.8,
+        weapon
+      });
+      if (hit) {
+        aiScore += points;
+        aiScoreEl.textContent = aiScore;
+      }
+      impacts.push({
+        x: impactX,
+        y: impactY,
+        points,
+        life: 0.75,
+        size: 10
+      });
+
+      if (Math.random() < 0.12) {
+        if (Math.random() < 0.5) {
+          aiStrengthLevel = Math.min(4, aiStrengthLevel + 1);
+          document.getElementById("aiStrengthLevel").textContent = aiStrengthLevel;
+        } else {
+          aiLuckLevel = Math.min(4, aiLuckLevel + 1);
+          document.getElementById("aiLuckLevel").textContent = aiLuckLevel;
+        }
+      }
+    }
+
+    function update(dt) {
+      if (!playing) return;
+      roundTime += dt;
+      if (gameMode === "match") {
+        const halfWidth = innerWidth / 2;
+        target.x = halfWidth / 2 + Math.sin(roundTime * 0.8) * halfWidth * 0.12;
+        aiTarget.x = halfWidth + halfWidth / 2 + Math.sin(roundTime * 1.1 + 1) * halfWidth * 0.12;
+        aiShotTimer += dt;
+        if (aiShotTimer >= aiShotDelay) {
+          aiShotTimer = 0;
+          aiShotDelay = 1.2 + Math.random() * 1.2;
+          aiShoot();
+        }
+      } else {
+        target.x = innerWidth / 2 + Math.sin(roundTime * 0.7) * 10;
+      }
+      projectiles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+      });
+      projectiles = projectiles.filter(p => p.life > 0 && p.y > -40 && p.x > -40 && p.x < innerWidth + 40);
+      aiProjectiles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+      });
+      aiProjectiles = aiProjectiles.filter(p => p.life > 0 && p.y > -40 && p.x > -40 && p.x < innerWidth + 40);
+      impacts.forEach(i => i.life -= dt);
+      impacts = impacts.filter(i => i.life > 0);
+    }
+
+    function drawStand(standingTarget) {
+      ctx.save();
+      ctx.fillStyle = "#503822";
+      ctx.fillRect(standingTarget.x - 12, standingTarget.y + standingTarget.radius * 0.82, 24, innerHeight - standingTarget.y);
+      ctx.fillStyle = "#6d4a2d";
+      ctx.beginPath();
+      ctx.moveTo(standingTarget.x - 15, standingTarget.y + standingTarget.radius);
+      ctx.lineTo(standingTarget.x - 95, innerHeight);
+      ctx.lineTo(standingTarget.x - 55, innerHeight);
+      ctx.lineTo(standingTarget.x - 5, standingTarget.y + standingTarget.radius);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(standingTarget.x + 15, standingTarget.y + standingTarget.radius);
+      ctx.lineTo(standingTarget.x + 95, innerHeight);
+      ctx.lineTo(standingTarget.x + 55, innerHeight);
+      ctx.lineTo(standingTarget.x + 5, standingTarget.y + standingTarget.radius);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawTarget(standingTarget) {
+      ctx.save();
+      ctx.shadowColor = "rgba(32, 20, 10, 0.42)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 12;
+      const r = standingTarget.radius;
+      ctx.fillStyle = "#d9c8a2";
+      ctx.beginPath();
+      ctx.arc(standingTarget.x, standingTarget.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      const rings = [
+        [r, "#efe6ca"],
+        [r * 0.78, "#6d2f29"],
+        [r * 0.58, "#f0dfba"],
+        [r * 0.38, "#8aa49a"],
+        [r * 0.18, "#e8bd58"]
+      ];
+      rings.forEach(([radius, color]) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(standingTarget.x, standingTarget.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = "#b84f3f";
+      ctx.beginPath();
+      ctx.arc(standingTarget.x, standingTarget.y, r * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawProjectiles() {
+      [...projectiles, ...aiProjectiles].forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        ctx.strokeStyle = "#d9c8a2";
+        ctx.lineWidth = p.weapon === "crossbow" ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(18, 0);
+        ctx.stroke();
+        ctx.fillStyle = "#b9bbb0";
+        ctx.beginPath();
+        ctx.moveTo(22, 0);
+        ctx.lineTo(12, -5);
+        ctx.lineTo(12, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawImpacts() {
+      impacts.forEach(i => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, i.life * 2);
+        ctx.fillStyle = i.points ? "#f3c36f" : "#d8d1bd";
+        ctx.beginPath();
+        ctx.arc(i.x, i.y, i.size * (1 - i.life * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawGround() {
+      ctx.save();
+      ctx.fillStyle = "rgba(45, 30, 20, 0.18)";
+      ctx.fillRect(0, innerHeight - 62, innerWidth, 62);
+      ctx.restore();
+    }
+
+    function drawCrosshair() {
+      if (!playing) return;
+      ctx.save();
+      ctx.translate(aim.x, aim.y);
+      ctx.strokeStyle = "rgba(255, 246, 209, 0.82)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.moveTo(-23, 0); ctx.lineTo(-7, 0);
+      ctx.moveTo(23, 0); ctx.lineTo(7, 0);
+      ctx.moveTo(0, -23); ctx.lineTo(0, -7);
+      ctx.moveTo(0, 23); ctx.lineTo(0, 7);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame(time) {
+      const dt = Math.min(0.032, (time - lastFrame) / 1000 || 0);
+      lastFrame = time;
+      meterValue = (Math.sin(time / 650) + 1) / 2;
+      meterMarker.style.bottom = `${meterValue * 100}%`;
+      meterMarker.style.borderColor = meterValue >= greenThreshold()
+        ? "#aaffc0"
+        : meterValue >= redThreshold() ? "#ffd28c" : "#ffaaa1";
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      drawGround();
+      update(dt);
+      if (gameMode === "match") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 246, 209, 0.42)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(innerWidth / 2, 0);
+        ctx.lineTo(innerWidth / 2, innerHeight);
+        ctx.stroke();
+        ctx.restore();
+        drawStand(aiTarget);
+        drawTarget(aiTarget);
+      }
+      drawStand(target);
+      drawTarget(target);
+      drawProjectiles();
+      drawImpacts();
+      drawCrosshair();
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

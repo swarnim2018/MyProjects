@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUN</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            box-sizing: border-box;
+            min-height: 100vh;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            background-color: aqua;
+        }
+
+        #the {
+            width: 800px;
+            height: 800px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: black;
+            background-color: yellow;
+            border: 12px solid transparent;
+            background:
+                linear-gradient(yellow, yellow) padding-box,
+                linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red) border-box;
+            background-size: auto, 300% 100%;
+            background-position: center, 0% 50%;
+            box-sizing: border-box;
+            cursor: pointer;
+            animation: rainbow-outline 12s linear infinite;
+        }
+
+        #the p {
+            margin-top: 24px;
+        }
+
+        @keyframes rainbow-outline {
+            to {
+                background-position: center, 300% 50%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <p id="sw">You were at the beach enjoying your ice cream, but the sun melted it so click it 1000 to take revenge.</p>
+    <button id="the" type="button" aria-label="Use one click">
+        <strong>SUN</strong>
+        <p id="re"><strong>1000</strong></p>
+    </button>
+    <script>
+        const the = document.getElementById("the");
+        const re = document.getElementById("re");
+        const maxSize = 800;
+        let count = 10;
+
+        function updateCount(count) {
+            re.textContent = count;
+            const size = maxSize * (count / 1000);
+            the.style.width = size + "px";
+            the.style.height = size + "px";
+            document.body.style.backgroundColor = count === 0 ? "gray" : "aqua";
+            the.disabled = count === 0;
+        
+        if(count === 0){
+            document.getElementById("sw").textContent = "Oh, I forgot the sun gave heat and light its so dark and cold.";
+        }
+    }
+        the.addEventListener("click", function () {
+            if (count > 0) {
+                count -= 1;
+                updateCount(count);
+            }
+        });
+    </script>
+</body>
+</html>
