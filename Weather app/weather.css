@@ -1,0 +1,254 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+    color-scheme: dark;
+    font-family: "DM Sans", sans-serif;
+    color: #eef4ff;
+    background: #10172b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 72px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 18% 18%, rgba(32, 113, 190, 0.26), transparent 38%),
+        radial-gradient(ellipse at 82% 75%, rgba(117, 72, 194, 0.24), transparent 42%),
+        linear-gradient(135deg, #10172b, #121d37 55%, #17152f);
+    background-size: 140% 140%;
+    animation: sky-drift 18s ease-in-out infinite alternate;
+}
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    content: "";
+    filter: blur(80px);
+    opacity: 0.28;
+    pointer-events: none;
+}
+
+body::before {
+    top: 8%;
+    left: -100px;
+    background: #2b9ee8;
+    animation: orb-float 12s ease-in-out infinite alternate;
+}
+
+body::after {
+    right: -100px;
+    bottom: 4%;
+    background: #a56bff;
+    animation: orb-float 15s ease-in-out infinite alternate-reverse;
+}
+
+h1 {
+    margin: 0 0 10px;
+    font: 700 clamp(2.6rem, 8vw, 4.5rem)/1.05 "Space Grotesk", sans-serif;
+    letter-spacing: -0.07em;
+    text-align: center;
+    background: linear-gradient(100deg, #fff 20%, #8bdcff 55%, #c4a4ff 85%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: title-arrive 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+body > h2 {
+    max-width: 550px;
+    margin: 0 0 30px;
+    color: #a9b8d5;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: center;
+    animation: title-arrive 800ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+body > br {
+    display: none;
+}
+
+.weatherForm {
+    width: min(100%, 560px);
+    display: flex;
+    gap: 10px;
+    padding: 9px;
+    border: 1px solid rgba(198, 219, 255, 0.19);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    animation: title-arrive 800ms 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cityInput {
+    min-width: 0;
+    flex: 1;
+    padding: 13px 15px;
+    border: 0;
+    outline: 0;
+    color: #f4f7ff;
+    background: transparent;
+    font: inherit;
+}
+
+.cityInput::placeholder {
+    color: #9aa9c5;
+}
+
+.cityInput:focus-visible {
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px rgba(105, 202, 255, 0.55);
+}
+
+.weatherForm button {
+    position: relative;
+    overflow: hidden;
+    padding: 13px 19px;
+    border: 0;
+    border-radius: 12px;
+    color: #10172b;
+    background: linear-gradient(115deg, #9be8ff, #bba8ff);
+    font: 700 0.95rem "DM Sans", sans-serif;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.weatherForm button::after {
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 35%;
+    height: 200%;
+    content: "";
+    transform: rotate(25deg);
+    background: rgba(255, 255, 255, 0.48);
+    transition: left 450ms ease;
+}
+
+.weatherForm button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(105, 202, 255, 0.24);
+}
+
+.weatherForm button:hover::after {
+    left: 130%;
+}
+
+.weatherForm button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+section[aria-live] {
+    width: min(100%, 560px);
+    min-height: 178px;
+    margin-top: 24px;
+    padding: 25px 28px;
+    border: 1px solid rgba(198, 219, 255, 0.14);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.045));
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(18px);
+    animation: card-arrive 900ms 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+section h2:empty,
+section p:empty {
+    display: none;
+}
+
+section .cityDisplay {
+    margin: 0 0 12px;
+    color: #fff;
+    font: 600 1.5rem "Space Grotesk", sans-serif;
+}
+
+section p {
+    margin: 8px 0;
+    color: #c6d3ea;
+    line-height: 1.5;
+    animation: result-arrive 420ms ease both;
+}
+
+section .tempDisplay {
+    color: #9be8ff;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+section .error {
+    color: #ff9aaf;
+}
+
+@keyframes sky-drift {
+    from { background-position: 0% 40%; }
+    to { background-position: 100% 60%; }
+}
+
+@keyframes orb-float {
+    from { transform: translate3d(0, -12px, 0) scale(0.92); }
+    to { transform: translate3d(38px, 28px, 0) scale(1.12); }
+}
+
+@keyframes title-arrive {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes card-arrive {
+    from { opacity: 0; transform: translateY(22px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes result-arrive {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 54px 18px;
+    }
+
+    .weatherForm {
+        gap: 4px;
+        padding: 7px;
+    }
+
+    .cityInput {
+        padding: 12px 10px;
+        font-size: 0.9rem;
+    }
+
+    .weatherForm button {
+        padding: 12px 13px;
+        font-size: 0.85rem;
+    }
+
+    section[aria-live] {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

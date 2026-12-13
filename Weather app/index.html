@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="weather.css">
+    <title>Weather App</title>
+
+</head>
+<body>
+    <h1>Weather App</h1><br><br>
+    <h2>You have to put the full location name and comma</h2>
+    <form class="weatherForm">
+        <input class="cityInput" type="text" placeholder="Enter a place name" aria-label="Place name" required>
+        <button type="submit">Get Weather</button>
+    </form>
+
+
+    <section aria-live="polite">
+        <h2 class="cityDisplay"></h2>
+        <p class="timeDisplay"></p>
+        <p class="tempDisplay"></p>
+        <p class="humidDisplay"></p>
+        <p class="descDisplay"></p>
+        <p class="rainDisplay"></p>
+        <p class="errorDisplay error" role="alert"></p>
+    </section>
+
+    <script>
+        const form = document.querySelector(".weatherForm");
+        const cityInput = document.querySelector(".cityInput");
+
+        async function getJson(url) {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error("Weather service is unavailable. Try again later.");
+            }
+            return response.json();
+        }
+
+        function normalizeCityName(name) {
+            return name
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+        }
+
+        function levenshteinDistance(left, right) {
+            const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+
+            for (let leftIndex = 1; leftIndex <= left.length; leftIndex++) {
+                const current = [leftIndex];
+                for (let rightIndex = 1; rightIndex <= right.length; rightIndex++) {
+                    current[rightIndex] = Math.min(
+                        current[rightIndex - 1] + 1,
+                        previous[rightIndex] + 1,
+                        previous[rightIndex - 1] + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1)
+                    );
+                }
+                previous.length = 0;
+                previous.push(...current);
+            }
+
+            return previous[right.length];
+        }
+
+        function findNearestPlace(query, results) {
+            const normalizedQuery = normalizeCityName(query);
+            return results
+                .map((place) => {
+                    const candidates = [
+                        place.name,
+                        place.admin1,
+                        `${place.name} ${place.admin1}`,
+                        `${place.name} ${place.country}`
+                    ].filter(Boolean);
+                    const distance = Math.min(...candidates.map((candidate) =>
+                        levenshteinDistance(normalizedQuery, normalizeCityName(candidate))
+                    ));
+                    return { place, distance };
+                })
+                .sort((left, right) =>
+                    left.distance - right.distance ||
+                    (right.place.population || 0) - (left.place.population || 0)
+                )[0].place;
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const city = cityInput.value.trim();
+            const errorDisplay = document.querySelector(".errorDisplay");
+            errorDisplay.textContent = "";
+
+            try {
+                const searchUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+                searchUrl.search = new URLSearchParams({ name: city, count: "10", language: "en" });
+                const search = await getJson(searchUrl);
+                if (!search.results || search.results.length === 0) {
+                    throw new Error("Place not found. Check the spelling and try again.");
+                }
+                const place = findNearestPlace(city, search.results);
+
+                const weatherUrl = new URL("https://api.open-meteo.com/v1/forecast");
+                weatherUrl.search = new URLSearchParams({
+                    latitude: place.latitude,
+                    longitude: place.longitude,
+                    current: "temperature_2m,relative_humidity_2m,weather_code",
+                    temperature_unit: "celsius",
+                    timezone: "auto"
+                });
+                const weather = await getJson(weatherUrl);
+                const current = weather.current;
+                if (!current) {
+                    throw new Error("Weather is not available for this city.");
+                }
+
+                const conditions = {
+                    0: "Clear sky",
+                    1: "Mostly clear",
+                    2: "Partly cloudy",
+                    3: "Cloudy",
+                    45: "Foggy",
+                    48: "Foggy",
+                    51: "Drizzle",
+                    53: "Drizzle",
+                    55: "Drizzle",
+                    56: "Freezing drizzle",
+                    57: "Freezing drizzle",
+                    61: "Rain",
+                    63: "Rain",
+                    65: "Heavy rain",
+                    66: "Freezing rain",
+                    67: "Freezing rain",
+                    71: "Snow",
+                    73: "Snow",
+                    75: "Heavy snow",
+                    77: "Snow",
+                    80: "Rain showers",
+                    81: "Rain showers",
+                    82: "Heavy rain showers",
+                    85: "Snow showers",
+                    86: "Snow showers",
+                    95: "Thunderstorm",
+                    96: "Thunderstorm",
+                    99: "Thunderstorm"
+                };
+                const code = current.weather_code;
+                const raining = (code >= 51 && code <= 67) ||
+                    (code >= 80 && code <= 82) ||
+                    (code >= 95 && code <= 99);
+
+                document.querySelector(".cityDisplay").textContent =
+                    [place.name, place.admin1, place.country]
+                        .filter((name, index, names) => name && names.indexOf(name) === index)
+                        .join(", ");
+                document.querySelector(".timeDisplay").textContent =
+                    `Local time: ${current.time.replace("T", " ")}`;
+                const temperatureC = Math.round(current.temperature_2m);
+                const temperatureF = Math.round((current.temperature_2m * 9 / 5) + 32);
+                document.querySelector(".tempDisplay").textContent =
+                    `Temperature: ${temperatureC}°C / ${temperatureF}°F`;
+                document.querySelector(".humidDisplay").textContent =
+                    `Humidity: ${current.relative_humidity_2m}%`;
+                document.querySelector(".descDisplay").textContent =
+                    `Sky: ${conditions[code] || "Unknown"}`;
+                document.querySelector(".rainDisplay").textContent =
+                    `Raining: ${raining ? "Yes" : "No"}`;
+            } catch (error) {
+                errorDisplay.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
