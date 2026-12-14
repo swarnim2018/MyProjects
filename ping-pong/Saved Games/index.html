@@ -26,11 +26,18 @@
       border: 4px solid black;
       display: block;
       margin: 0 auto;
+      width: min(800px, calc(100vw - 16px));
+      height: auto;
     }
-
     .help {
       font-size: 18px;
       margin-top: 10px;
+    }
+
+    .mobile-controls {
+      display: none;
+      justify-content: center;
+      gap: 16px;
     }
 
     button {
@@ -38,6 +45,18 @@
       padding: 8px 16px;
       margin-top: 10px;
       cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .mobile-controls {
+        display: flex;
+      }
+
+      .mobile-controls button {
+        min-width: 100px;
+        min-height: 56px;
+        touch-action: none;
+      }
     }
   </style>
 </head>
@@ -50,8 +69,14 @@
   </div>
 
   <canvas id="game" width="800" height="400"></canvas>
-  <div class="help">Use W (up) and S (down) to move Player 1.</div>
+  <div class="help">Use W up s down </div>
+  <div class="mobile-controls" aria-label="Player movement controls">
+    <button id="upBtn" type="button" data-key="w" aria-label="Move up">Up</button>
+    <button id="downBtn" type="button" data-key="s" aria-label="Move down">Down</button>
+  </div>
   <button id="startBtn">Start / Pause</button>
+  <button data-key="w" >Up</button>
+  <button data-key="s" >Down</button>
 
   <script>
     // Get the game box and the drawing tools
@@ -224,6 +249,32 @@
 
     window.addEventListener("keyup", function (e) {
       keys[e.key.toLowerCase()] = false;
+    });
+
+    function bindMovementControl(button, key) {
+      button.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        keys[key] = true;
+        button.setPointerCapture(e.pointerId);
+      });
+
+      function stopMoving() {
+        keys[key] = false;
+      }
+
+      button.addEventListener("pointerup", stopMoving);
+      button.addEventListener("pointercancel", stopMoving);
+      button.addEventListener("lostpointercapture", stopMoving);
+      button.addEventListener("click", function () {
+        if (!playing) return;
+        p1.y += key === "w" ? -25 : 25;
+        if (p1.y < 0) p1.y = 0;
+        if (p1.y + paddleHeight > canvas.height) p1.y = canvas.height - paddleHeight;
+      });
+    }
+
+    document.querySelectorAll("button[data-key]").forEach(function (button) {
+      bindMovementControl(button, button.dataset.key);
     });
 
     // Start and pause button

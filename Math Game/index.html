@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Game 1</title>
+
+  <style>
+    body {
+      text-align: center;
+      background-color: #eeff00;
+      font-family: Arial, sans-serif,Verdana;
+      font-size: 25px;
+      border: 50px solid #00ffd9;
+      color: #0026ff;
+      font-weight: bold;
+      margin: 0;
+      padding: 20px;
+    }
+
+    #instructions {
+      font-size: 20px;
+      background-color: #ff0000;
+      color: #ffffff;
+      font-weight: bold;
+      font-style: italic;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .question {
+      font-size: 25px;
+      background-color: #000000;
+      color: #00ffea;
+      padding: 10px;
+    }
+
+    .code-input {
+      font-size: 30px;
+      background-color: #000000;
+      color: #00ffea;
+      text-transform: uppercase;
+    }
+
+    .button145 {
+      font-size: 20px;
+      background-color: #00ff00;
+      color: #0015ff;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 5px 15px;
+    }
+
+    #codes {
+      width: 100%;
+      font-size: 23px;
+      background-color: #00fff7;
+      color: #ff7300;
+      font-weight: bold;
+      padding: 20px;
+      box-sizing: border-box;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 20px 0px 15px 20px rgb(94, 255, 0)
+    }
+
+    .result145 {
+      font-size: 20px;
+      background-color: #ff0000;
+      color: #ffffff;
+      font-weight: bold;
+      font-style: italic;
+    }
+    .answer {
+      font-size: 20px;
+      background-color: #000000;
+      color: #00ffea;
+    }
+    #the {
+      background-color: #ff0000;
+    }
+    
+  </style>
+</head>
+
+<body>
+    <h1><strong>This game is made by Swarnim Parajuli I am from Nepal. </strong> </h1>
+  <p id = "the">This is the easy version</p>
+  <h1 id="h1"><strong>Math Game</strong></h1>
+
+  <p id="instructions">
+    <strong>Answer the math questions to get the codes. After you answer all the questions, put the codes in the boxes below to beat the game! The codes are all capitalized with no spaces. The questions are multiplying, dividing, adding, and subtracting. Some answers may equal negatives.</strong>
+  </p>
+
+  <p class="question"></p>
+  <input class="answer" type="number" placeholder="Type your answer"><br><br>
+
+  <button class="button145"><strong>Check answer</strong></button>
+
+  <p class="result145"></p><br><br><br><br>
+
+  <div id="codes">
+    <h2><strong>Enter the codes you got from the questions below:</strong></h2>
+
+    <label for="Question1">Question 1's Code:</label>
+    <input type="text" class="code-input" id="Question1" name="Question1"><br><br>
+
+    <label for="Question2">Question 2's Code:</label>
+    <input type="text" class="code-input" id="Question2" name="Question2"><br><br>
+
+    <label for="Question3">Question 3's Code:</label>
+    <input type="text" class="code-input" id="Question3" name="Question3"><br><br>
+    
+    <label for="Question4">Question 4's Code:</label>
+    <input type="text" class="code-input" id="Question4" name="Question4"><br><br>
+
+    <label for="Question5">Question 5's Code:</label>
+    <input type="text" class="code-input" id="Question5" name="Question5"><br><br>
+
+        <label for="Question6">Question 6's Code:</label>
+    <input type="text" class="code-input" id="Question6" name="Question6"><br><br>
+
+    <label for="Question7">Question 7's Code:</label>
+    <input type="text" class="code-input" id="Question7" name="Question7"><br><br>
+
+    <label for="Question8">Question 8's Code:</label>
+    <input type="text" class="code-input" id="Question8" name="Question8"><br><br>
+
+    <label for="Question9">Question 9's Code:</label>
+    <input type="text" class="code-input" id="Question9" name="Question9"><br><br>
+
+        <label for="Question10">Question 10's Code:</label>
+    <input type="text" class="code-input" id="Question10" name="Question10"><br><br>
+
+       <label for="Question11">Question 11's Code:</label>
+    <input type="text" class="code-input" id="Question11" name="Question11"><br><br>
+
+       <label for="Question12">Question 12's Code:</label>
+    <input type="text" class="code-input" id="Question12" name="Question12"><br><br>
+
+       <label for="Question13">Question 13's Code:</label>
+    <input type="text" class="code-input" id="Question13" name="Question13"><br><br>
+
+       <label for="Question14">Question 14's Code:</label>
+    <input type="text" class="code-input" id="Question14" name="Question14"><br><br>
+
+       <label for="Question15">Question 15's Code:</label>
+    <input type="text" class="code-input" id="Question15" name="Question15"><br><br>
+
+       <label for="Question16">Question 16's Code:</label>
+    <input type="text" class="code-input" id="Question16" name="Question16"><br><br>
+
+       <label for="Question17">Question 17's Code:</label>
+    <input type="text" class="code-input" id="Question17" name="Question17"><br><br>
+
+       <label for="Question18">Question 18's Code:</label>
+    <input type="text" class="code-input" id="Question18" name="Question18"><br><br>
+
+       <label for="Question19">Question 19's Code:</label>
+    <input type="text" class="code-input" id="Question19" name="Question19"><br><br>
+
+       <label for="Question20">Question 20's Code:</label>
+    <input type="text" class="code-input" id="Question20" name="Question20"><br><br>
+
+    <label for="Question21">Question 21's Code:</label>
+    <input type="text" class="code-input" id="Question21" name="Question21"><br><br>
+
+    <label for="Question22">Question 22's Code:</label>
+    <input type="text" class="code-input" id="Question22" name="Question22"><br><br>
+
+    <label for="Question23">Question 23's Code:</label>
+    <input type="text" class="code-input" id="Question23" name="Question23"><br><br>
+
+    <label for="Question24">Question 24's Code:</label>
+    <input type="text" class="code-input" id="Question24" name="Question24"><br><br>
+
+    <label for="Question25">Question 25's Code:</label>
+    <input type="text" class="code-input" id="Question25" name="Question25"><br><br>
+
+    <button id="checkAnswers" class="button145"><strong>Check Codes</strong></button>
+    <p class="result145" id="result145"></p>
+  </div>
+
+  <script>
+
+    let correctAnswer;
+    let questionNumber = 0;
+    let questionSolved = false;
+    let first, second, operator;
+    
+    const codes = [
+      "CODING",
+      "PLAYING",
+      "TIGER",
+      "NUM",
+      "MATH",
+      "POI",
+      "ASD",
+      "ALTO",
+      "CHICKENS",
+      "HI",
+      "WINGS",
+      "OF",
+      "FIRE",
+      "DRAGONS",
+      "ANIMAL",
+      "WE",
+      "AURA",
+      "WIN",
+      "HELLO",
+      "WOW",
+      "ARE",
+      "YOU",
+      "SMART",
+      "GOOD",
+      "GAME"
+    ];
+    //console.log(codes);
+    function makeQuestion() {
+      if (questionNumber >= codes.length) {
+        document.querySelector(".question").textContent = "You finished all the questions!";
+        document.querySelector(".answer").style.display = "none";
+        document.querySelector(".button145").style.display = "none";
+        return;
+      }
+      
+      const operators = ["+", "-", "×", "÷"];
+      operator = operators[Math.floor(Math.random() * operators.length)];
+
+      if (operator === "÷") {
+        second = Math.floor(Math.random() * 9) + 1;
+        correctAnswer = Math.floor(Math.random() * 10) + 1;
+        first = second * correctAnswer;
+      } else {
+        first = Math.floor(Math.random() * 10) + 1;
+        second = Math.floor(Math.random() * 10) + 1;
+
+        if (operator === "+") correctAnswer = first + second;
+        if (operator === "-") correctAnswer = first - second;
+        if (operator === "×") correctAnswer = first * second;
+      }
+      
+      document.querySelector(".question").textContent =
+        `Question ${questionNumber + 1}: ${first} ${operator} ${second} = ?`;
+      document.querySelector(".answer").value = "";
+      document.querySelector(".result145").textContent = "";
+      questionSolved = false;
+    }
+
+    document.querySelector(".button145").addEventListener("click", function () {
+      const answerBox = document.querySelector(".answer");
+      const result = document.querySelector(".result145");
+
+      if (questionSolved) {
+        makeQuestion();
+        return;
+      }
+
+      if (answerBox.value.trim() === "") {
+        result.textContent = "Type an answer first.";
+        return;
+      }
+
+      if (Number(answerBox.value) === correctAnswer) {
+        questionSolved = true;
+        result.textContent = `Correct! Your code is: ${codes[questionNumber]}`;
+        questionNumber++;
+        
+        if (questionNumber < codes.length) {
+          result.textContent += " Click Check answer for the next question.";
+        } else {
+          result.textContent += " You finished all the questions! Put all the codes in the boxes below.";
+        }
+      } else {
+        result.textContent = "Not quite. Try again.";
+      }
+    });
+
+    makeQuestion();
+
+    document.getElementById("checkAnswers").addEventListener("click", function() {
+      const questions = document.querySelectorAll(".code-input");
+      
+      const q1 = questions[0].value.trim().toUpperCase();
+      const q2 = questions[1].value.trim().toUpperCase();
+      const q3 = questions[2].value.trim().toUpperCase();
+      const q4 = questions[3].value.trim().toUpperCase();
+      const q5 = questions[4].value.trim().toUpperCase();
+      const q6 = questions[5].value.trim().toUpperCase();
+      const q7 = questions[6].value.trim().toUpperCase();
+      const q8 = questions[7].value.trim().toUpperCase();
+      const q9 = questions[8].value.trim().toUpperCase();
+      const q10 = questions[9].value.trim().toUpperCase();
+      const q11 = questions[10].value.trim().toUpperCase();
+      const q12 = questions[11].value.trim().toUpperCase();
+      const q13 = questions[12].value.trim().toUpperCase();
+      const q14 = questions[13].value.trim().toUpperCase();
+      const q15 = questions[14].value.trim().toUpperCase();
+      const q16 = questions[15].value.trim().toUpperCase();
+      const q17 = questions[16].value.trim().toUpperCase();
+      const q18 = questions[17].value.trim().toUpperCase();
+      const q19 = questions[18].value.trim().toUpperCase();
+      const q20 = questions[19].value.trim().toUpperCase();
+      const q21 = questions[20].value.trim().toUpperCase();
+      const q22 = questions[21].value.trim().toUpperCase();
+      const q23 = questions[22].value.trim().toUpperCase();
+      const q24 = questions[23].value.trim().toUpperCase();
+      const q25 = questions[24].value.trim().toUpperCase();
+      const finalResult = document.getElementById("result145");
+
+      if (q1 === codes[0] && q2 === codes[1] && q3 === codes[2] && q4 === codes[3] && q5 === codes[4] && q6 === codes[5] && q7 === codes[6]&& q8 === codes[7] && q9 === codes[8] && q10 === codes[9] && q11 === codes[10]
+      && q12 === codes[11]  && q13 === codes[12] && q14 === codes[13] && q15 === codes[14] && q16 === codes[15] && q17 === codes[16] && q18 === codes[17]  && q19 === codes[18]  && q20 === codes[19] && q21 === codes[20]
+      && q22 === codes[21] && q24 === codes[23] && q25 === codes[24]) {
+        finalResult.textContent = "You beat the game!!! 🎉";
+      }
+      else if (Array.from(questions).some(input => input.value.trim() === "")) {
+        finalResult.textContent = "Type in all the codes then click Check Codes.";
+      }
+      else {
+        finalResult.textContent = "You didn't beat the game. Try again. Make sure all codes are correct.";
+      }
+    });
+  </script>
+</body>
+</html>

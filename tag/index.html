@@ -63,6 +63,13 @@
             padding: 6px;
             background: white;
         }
+        #controls {
+            margin: 12px auto;
+        }
+        #controls button {
+            min-width: 72px;
+            touch-action: none;
+        }
     </style>
 </head>
 <body>
@@ -79,6 +86,13 @@
         After a tag, the new tagger has 5 seconds of safety. There are 4 AI players.
         </strong>
     </p>
+    <div id="controls" aria-label="Player controls">
+        <button type="button" data-key="q">Jump</button>
+        <button type="button" data-key="w">Up</button>
+        <button type="button" data-key="s">Down</button>
+        <button type="button" data-key="a">Left</button>
+        <button type="button" data-key="d">Right</button>
+    </div>
 
     <div id="status"></div>
     <div id="game"><div id="timer"></div></div>
@@ -109,6 +123,37 @@
         });
         window.addEventListener("keyup", event => {
             keys[event.key.toLowerCase()] = false;
+        });
+        document.querySelectorAll("#controls [data-key]").forEach(button => {
+            const key = button.dataset.key;
+            button.addEventListener("pointerdown", event => {
+                event.preventDefault();
+                keys[key] = true;
+                button.setPointerCapture(event.pointerId);
+            });
+            const release = () => {
+                keys[key] = false;
+            };
+            button.addEventListener("pointerup", release);
+            button.addEventListener("pointercancel", release);
+            button.addEventListener("lostpointercapture", release);
+            button.addEventListener("click", () => {
+                if (!running) return;
+                const you = players[0];
+                if (key === "q") {
+                    if (you.jump === 0) you.jump = performance.now();
+                } else {
+                    if (key === "a") you.x -= 3;
+                    if (key === "d") you.x += 3;
+                    if (key === "w") you.y -= 3;
+                    if (key === "s") you.y += 3;
+                    you.x = Math.max(3, Math.min(97, you.x));
+                    you.y = Math.max(68, Math.min(92, you.y));
+                }
+            });
+        });
+        window.addEventListener("blur", () => {
+            Object.keys(keys).forEach(key => { keys[key] = false; });
         });
 
         function start() {
