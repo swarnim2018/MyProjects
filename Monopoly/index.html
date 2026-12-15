@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monopoly</title>
+    <style></style>
+</head>
+<body>
+    <script></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#122a35">
+  <title>Monopoly — City Tycoon</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203e59;
+      --muted: #607989;
+      --paper: #fffef7;
+      --green: #18845e;
+      --line: #c8d3c8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 48% 42%, #fff8cc 0, #d8f3ed 63%, #c7e9f4 100%);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { max-width: 1440px; margin: auto; padding: 22px clamp(14px, 3vw, 42px) 36px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; place-items: center; width: 48px; height: 48px; color: #fff8df; background: #f19b38; border-radius: 15px; font-size: 24px; box-shadow: 0 7px 16px #17333d24; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(24px, 4vw, 36px); letter-spacing: -.04em; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .new-game { border: 1px solid #b9c9c0; color: var(--ink); background: #ffffffa8; border-radius: 12px; padding: 10px 15px; font-weight: 700; }
+    .new-game:hover { background: white; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .board-wrap { position: relative; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(54px, 1fr));
+      aspect-ratio: 1;
+      width: 100%;
+      padding: 7px;
+      gap: 3px;
+      overflow: hidden;
+      border: 1px solid #c5d2c8;
+      border-radius: 22px;
+      background: #bde8d2;
+      box-shadow: 0 18px 42px #1a3e3520, 0 2px 6px #17333d0c;
+    }
+
+    .tile {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 5px 4px 4px;
+      border: 1px solid #c8d4c9;
+      border-radius: 5px;
+      background: var(--paper);
+      text-align: center;
+      font-size: clamp(7px, .75vw, 10px);
+      line-height: 1.15;
+    }
+
+    .tile.corner { padding: 7px 4px; background: #fff2bd; }
+    .tile-name { display: block; overflow-wrap: anywhere; font-weight: 800; }
+    .tile-price { margin-top: 3px; color: #62736c; font-size: .92em; }
+    .tile-band { height: 8px; flex: 0 0 8px; margin: -5px -4px 4px; background: var(--band, transparent); }
+    .tile.side-top .tile-band { order: 2; margin: 4px -4px -5px; }
+    .tile.side-left .tile-band, .tile.side-right .tile-band { height: 5px; flex-basis: 5px; }
+    .tile.side-left .tile-band { margin: -5px -4px 4px; }
+    .tile.side-right .tile-band { order: 2; margin: 4px -4px -5px; }
+    .tile-icons { min-height: 15px; font-size: 14px; letter-spacing: -5px; line-height: 1; }
+    .tile-owned { position: absolute; z-index: 1; top: 2px; right: 3px; width: 8px; height: 8px; border: 1px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #18353a66; }
+    .tile.side-left .tile-owned { right: 2px; }
+    .players-mini { display: flex; justify-content: center; gap: 1px; min-height: 15px; }
+    .mini-token { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid #fff; border-radius: 50%; background: var(--token-color); box-shadow: 0 1px 3px #18353a55; font-size: 9px; }
+    .tile.special { background: #f0ead4; }
+
+    .center {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      border: 1px solid #d5dfd1;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #fff5b8, #d9f4d8);
+      text-align: center;
+    }
+    .center-kicker { color: #4a8069; font-size: 11px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; }
+    .center h2 { margin: 8px 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(24px, 4vw, 50px); letter-spacing: -.06em; }
+    .center p { max-width: 390px; margin: 6px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .center-art { margin: 8px 0 12px; font-size: clamp(26px, 4vw, 48px); letter-spacing: .12em; }
+
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .card { padding: 17px; border: 1px solid #cad7ce; border-radius: 17px; background: #ffffffb8; box-shadow: 0 7px 20px #1a3e350c; }
+    .card h2, .card h3 { margin: 0; }
+    .card h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+    .turn-card { padding: 18px; color: #fffef7; border: 0; background: #315e9d; }
+    .turn-label { color: #cce3ff; font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    .turn-name { margin: 5px 0 13px; font-family: Georgia, "Times New Roman", serif; font-size: 26px; }
+    .turn-cash { display: flex; justify-content: space-between; align-items: end; padding-top: 11px; border-top: 1px solid #ffffff25; }
+    .turn-cash strong { color: #fff08a; font-size: 24px; }
+    .turn-token { font-size: 30px; }
+    .dice-row { display: flex; justify-content: center; gap: 12px; min-height: 62px; align-items: center; }
+    .die { display: grid; place-items: center; width: 45px; height: 45px; color: #244b46; border: 1px solid #d5dfd1; border-radius: 12px; background: #fffef7; font-size: 27px; font-weight: 800; box-shadow: 0 3px 0 #c6d1c5; }
+    .buttons { display: grid; gap: 8px; }
+    .primary, .secondary, .choice {
+      width: 100%;
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-weight: 800;
+      transition: transform .12s, opacity .12s, background .12s;
+    }
+    .primary { color: #173b3d; background: #ffe66d; }
+    .primary:hover:not(:disabled) { transform: translateY(-1px); background: #fff08a; }
+    .secondary { color: #21454a; background: #e8eee4; }
+    .secondary:hover:not(:disabled) { background: #dce8dc; }
+    button:disabled { cursor: not-allowed; opacity: .46; }
+    .decision { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .decision[hidden] { display: none; }
+    .choice { color: #fff; background: #2f765e; }
+    .choice.pass { color: #26454a; background: #e7ece4; }
+    .status { min-height: 42px; margin: 12px 0 0; color: #5e7779; font-size: 12px; line-height: 1.45; }
+    .turn-card .status { color: #e3efff; }
+    .player-list { display: grid; gap: 9px; margin-top: 13px; }
+    .player-row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+    .player-row.current { font-weight: 800; }
+    .player-row.out { opacity: .42; text-decoration: line-through; }
+    .player-token { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 1px #b8c8bf; font-size: 14px; }
+    .player-money { color: #356d52; font-weight: 800; }
+    .log { display: flex; flex-direction: column; gap: 9px; margin: 13px 0 0; padding: 0; list-style: none; }
+    .log li { color: #617779; font-size: 11px; line-height: 1.4; }
+    .log li:first-child { color: #24494e; font-weight: 700; }
+    .rules { margin: 10px 0 0; padding-left: 20px; color: #647a7f; font-size: 12px; line-height: 1.5; }
+    .rules li { margin: 7px 0; padding-left: 2px; }
+
+    .modal {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #102a2bcc;
+      backdrop-filter: blur(7px);
+    }
+    .modal[hidden] { display: none; }
+    .modal-card { width: min(440px, 100%); padding: 26px; border: 1px solid #dce6d6; border-radius: 22px; background: #fffef7; box-shadow: 0 24px 70px #081c1c66; }
+    .modal-card h2 { margin: 0 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 30px; }
+    .modal-card > p { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .field { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; gap: 10px; margin: 12px 0; color: #526b6e; font-size: 13px; font-weight: 700; }
+    .field input, .field select { width: 100%; padding: 10px; border: 1px solid #c9d6cb; border-radius: 9px; color: var(--ink); background: white; }
+    .name-list { margin: 15px 0 19px; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; }
+      .board { grid-template-rows: repeat(11, minmax(43px, 1fr)); padding: 5px; gap: 2px; }
+      .tile { padding: 4px 2px 3px; }
+      .tile-band { margin: -4px -2px 3px; }
+      .tile.side-top .tile-band, .tile.side-right .tile-band { margin: 3px -2px -4px; }
+    }
+    @media (max-width: 680px) {
+      .app { padding: 14px 10px 24px; }
+      .topbar { margin-bottom: 12px; }
+      .brand-mark { width: 40px; height: 40px; border-radius: 12px; }
+      .subtitle { font-size: 11px; }
+      .new-game { padding: 8px 10px; font-size: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .board { grid-template-rows: repeat(11, minmax(29px, 1fr)); border-radius: 14px; }
+      .tile { border-radius: 3px; font-size: clamp(5px, 1.45vw, 8px); }
+      .tile-name { line-height: 1.05; }
+      .tile-band { height: 5px; flex-basis: 5px; }
+      .tile-icons { min-height: 10px; font-size: 10px; }
+      .mini-token { width: 11px; height: 11px; font-size: 7px; }
+      .players-mini { min-height: 11px; }
+      .center { padding: 8px; }
+      .center h2 { font-size: clamp(20px, 6vw, 35px); }
+      .center p { font-size: 10px; }
+      .center-art { margin: 3px 0; font-size: 26px; }
+      .sidebar { display: grid; grid-template-columns: 1fr 1fr; }
+      .turn-card, .player-card { grid-column: span 1; }
+      .history-card, .rules-card { grid-column: 1 / -1; }
+      .card { padding: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌂</div>
+        <div>
+          <h1>Monopoly</h1>
+          <p class="subtitle">Roll the dice, buy cool places, and collect coins!</p>
+        </div>
+      </div>
+      <button class="new-game" id="new-game" type="button">New game</button>
+    </header>
+
+    <div class="layout">
+      <section class="board-wrap" aria-label="Game board">
+        <div class="board" id="board" aria-label="40-space city board">
+          <div class="center">
+            <div class="center-kicker">A city full of surprises</div>
+            <h2>Let’s explore!</h2>
+            <div class="center-art" aria-hidden="true">🏙️　🎲　🌳</div>
+            <p>Take turns rolling, moving, and buying places. After 10 turns each, the player with the most coins and places wins!</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="Game controls and player information">
+        <section class="card turn-card">
+          <div class="turn-label">Your turn</div>
+          <div class="turn-name" id="turn-name">Ready to play</div>
+          <div class="turn-label" id="turn-count"></div>
+          <div class="turn-cash"><div><div class="turn-label">Your coins</div><strong id="turn-money">—</strong></div><div class="turn-token" id="turn-token" aria-hidden="true">🎲</div></div>
+          <div class="dice-row" aria-label="Dice result"><div class="die" id="die-one">·</div><div class="die" id="die-two">·</div></div>
+          <div class="buttons">
+            <button class="primary" id="roll" type="button" disabled>Roll the dice</button>
+            <div class="decision" id="decision" hidden>
+              <button class="choice" id="buy" type="button">Buy</button>
+              <button class="choice pass" id="pass" type="button">Pass</button>
+            </div>
+            <button class="secondary" id="end-turn" type="button" disabled>End turn</button>
+          </div>
+          <p class="status" id="status" aria-live="polite">Pick your players to get started!</p>
+        </section>
+
+        <section class="card player-card">
+          <h2>Players</h2>
+          <div class="player-list" id="player-list"><p class="status">Players will appear here.</p></div>
+        </section>
+
+        <section class="card history-card">
+          <h2>City journal</h2>
+          <ul class="log" id="log"><li>Your story starts here.</li></ul>
+        </section>
+
+        <section class="card rules-card">
+          <h2>How to play</h2>
+          <ol class="rules">
+            <li>Pick 2–4 players and choose names.</li>
+            <li>Take turns: roll the dice and move.</li>
+            <li>Buy a place if it's for sale. Pay a small rent if someone else owns it.</li>
+            <li>Pass Start? Collect 200 coins.</li>
+            <li>After 10 turns each, add your coins and place prices. The biggest total wins!</li>
+            <li>Short on coins? Pay what you can. Everyone keeps playing.</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <form class="modal-card" id="setup-form">
+      <h2 id="setup-title">Build a city together</h2>
+      <p>Choose 2–4 players. Take turns at the same screen and see who can collect the most coins!</p>
+      <label class="field" for="player-count"><span>Players</span>
+        <select id="player-count">
+          <option value="2">2 players</option>
+          <option value="3">3 players</option>
+          <option value="4">4 players</option>
+        </select>
+      </label>
+      <div class="name-list" id="name-list"></div>
+      <button class="primary" type="submit">Let’s play!</button>
+    </form>
+  </div>
+
+  <div class="modal" id="winner" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
+    <div class="modal-card">
+      <h2 id="winner-title">City champion!</h2>
+      <p id="winner-copy"></p>
+      <button class="primary" id="play-again" type="button">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    // Board order is the players' movement order; property ownership stores these array indexes.
+    const spaces = [
+      { name: "Start", type: "start", icon: "⌂" },
+      { name: "Canal Row", type: "property", group: "teal", price: 60, rent: 2 },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Harbor Walk", type: "property", group: "teal", price: 60, rent: 4 },
+      { name: "Helping Hands", type: "tax", amount: 100, icon: "💛" },
+      { name: "Harbor Ferry", type: "transit", price: 200, rent: 25, icon: "⛴" },
+      { name: "Lantern Lane", type: "property", group: "violet", price: 100, rent: 6 },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Orchard Road", type: "property", group: "violet", price: 100, rent: 6 },
+      { name: "Orchard Square", type: "property", group: "violet", price: 120, rent: 8 },
+      { name: "Rest Stop", type: "jail", icon: "🌙" },
+      { name: "Juniper Street", type: "property", group: "coral", price: 140, rent: 10 },
+      { name: "Power Works", type: "utility", price: 150, icon: "⚡" },
+      { name: "Market Street", type: "property", group: "coral", price: 140, rent: 10 },
+      { name: "Market Square", type: "property", group: "coral", price: 160, rent: 12 },
+      { name: "Central Tram", type: "transit", price: 200, rent: 25, icon: "🚋" },
+      { name: "Summit Avenue", type: "property", group: "gold", price: 180, rent: 14 },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Museum Mile", type: "property", group: "gold", price: 180, rent: 14 },
+      { name: "Gallery Row", type: "property", group: "gold", price: 200, rent: 16 },
+      { name: "Free Parking", type: "parking", icon: "🅿" },
+      { name: "Riverfront", type: "property", group: "green", price: 220, rent: 18 },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Riverside Drive", type: "property", group: "green", price: 220, rent: 18 },
+      { name: "Grand Pier", type: "property", group: "green", price: 240, rent: 20 },
+      { name: "Skyline Rail", type: "transit", price: 200, rent: 25, icon: "🚆" },
+      { name: "Crown Boulevard", type: "property", group: "blue", price: 260, rent: 22 },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Skyline Plaza", type: "property", group: "blue", price: 260, rent: 22 },
+      { name: "Crown Tower", type: "property", group: "blue", price: 280, rent: 24 },
+      { name: "Take a Rest", type: "goToJail", icon: "🛌" },
+      { name: "Ember Court", type: "property", group: "rose", price: 300, rent: 26 },
+      { name: "Aurora Avenue", type: "property", group: "rose", price: 300, rent: 26 },
+      { name: "Helping Hands", type: "tax", amount: 150, icon: "💛" },
+      { name: "Starlight Square", type: "property", group: "rose", price: 320, rent: 28 },
+      { name: "Garden Line", type: "transit", price: 200, rent: 25, icon: "🚈" },
+      { name: "City News", type: "event", icon: "✦" },
+      { name: "Moonlight Park", type: "property", group: "silver", price: 350, rent: 35 },
+      { name: "Helping Hands", type: "tax", amount: 100, icon: "💛" },
+      { name: "Galaxy Heights", type: "property", group: "silver", price: 400, rent: 50 }
+    ];
+
+    const tokens = ["🚲", "🚀", "🧭", "🎈"];
+    const tokenColors = ["#f1a767", "#7d9de0", "#d87d90", "#69b99a"];
+    const groupColors = {
+      teal: "#52aaa4", violet: "#b18bd2", coral: "#e78c78",
+      gold: "#e7bc58", green: "#73ab77", blue: "#729bd0",
+      rose: "#d675a0", silver: "#a7adb3"
+    };
+    // Positive event amounts add coins; negative amounts charge the player.
+    const events = [
+      { text: "Your lemonade stand is a hit! Collect $100.", amount: 100 },
+      { text: "Your garden wins a prize! Collect $50.", amount: 50 },
+      { text: "You find coins in an old jacket! Collect $80.", amount: 80 },
+      { text: "Your bike needs a quick repair. Pay $75.", amount: -75 },
+      { text: "You share snacks at a block party. Pay $50.", amount: -50 },
+      { text: "You help a neighbor carry groceries. Collect $40.", amount: 40 },
+      { text: "It's time for new art supplies. Pay $100.", amount: -100 },
+      { text: "Your street market is a big success! Collect $120.", amount: 120 }
+    ];
+
+    const TURNS_PER_PLAYER = 10;
+    let players = [];
+    let current = 0;
+    // The phase controls which action is enabled; pendingSpace waits for a buy/pass choice.
+    let phase = "setup";
+    let pendingSpace = null;
+    let lastDice = [0, 0];
+    let logEntries = [];
+
+    const board = document.querySelector("#board");
+    const setup = document.querySelector("#setup");
+    const setupForm = document.querySelector("#setup-form");
+    const playerCount = document.querySelector("#player-count");
+    const nameList = document.querySelector("#name-list");
+    const rollButton = document.querySelector("#roll");
+    const endButton = document.querySelector("#end-turn");
+    const decision = document.querySelector("#decision");
+    const status = document.querySelector("#status");
+
+    function boardPosition(index) {
+      // Map the 40 spaces clockwise around the outer edge of the 11-by-11 board.
+      if (index <= 10) return { column: 11 - index, row: 1 };
+      if (index <= 20) return { column: 1, row: index - 9 };
+      if (index <= 30) return { column: index - 19, row: 11 };
+      return { column: 11, row: 41 - index };
+    }
+
+    function renderBoard() {
+      // Rebuild tiles so token locations and ownership markers always match game state.
+      board.querySelectorAll(".tile").forEach(tile => tile.remove());
+      spaces.forEach((space, index) => {
+        const { column, row } = boardPosition(index);
+        const tile = document.createElement("div");
+        const side = row === 11 ? "side-bottom" : row === 1 ? "side-top" : column === 1 ? "side-left" : "side-right";
+        const isCorner = [0, 10, 20, 30].includes(index);
+        tile.className = `tile ${side}${isCorner ? " corner" : ""}${space.type !== "property" ? " special" : ""}`;
+        tile.style.gridColumn = column;
+        tile.style.gridRow = row;
+        tile.dataset.index = index;
+        if (space.group) tile.style.setProperty("--band", groupColors[space.group]);
+
+        if (space.group) {
+          const band = document.createElement("span");
+          band.className = "tile-band";
+          tile.append(band);
+        }
+        const name = document.createElement("span");
+        name.className = "tile-name";
+        name.textContent = space.name;
+        tile.append(name);
+
+        const price = document.createElement("span");
+        price.className = "tile-price";
+        price.textContent = space.price ? `$${space.price}` : space.amount ? `Add $${space.amount}` : "";
+        tile.append(price);
+
+        const icons = document.createElement("span");
+        icons.className = "tile-icons";
+        icons.textContent = space.icon || "";
+        tile.append(icons);
+
+        const owner = players.find(player => player.properties.includes(index));
+        if (owner) {
+          const marker = document.createElement("span");
+          marker.className = "tile-owned";
+          marker.style.background = tokenColors[owner.id];
+          marker.title = `Owned by ${owner.name}`;
+          tile.append(marker);
+        }
+
+        const visitors = players.filter(player => player.position === index);
+        const mini = document.createElement("span");
+        mini.className = "players-mini";
+        visitors.forEach(player => {
+          const token = document.createElement("span");
+          token.className = "mini-token";
+          token.style.setProperty("--token-color", tokenColors[player.id]);
+          token.textContent = tokens[player.id];
+          token.setAttribute("aria-label", player.name);
+          mini.append(token);
+        });
+        tile.append(mini);
+        board.append(tile);
+      });
+    }
+
+    function drawNameFields() {
+      const previous = [...nameList.querySelectorAll("input")].map(input => input.value);
+      nameList.replaceChildren();
+      const count = Number(playerCount.value);
+      for (let i = 0; i < count; i++) {
+        const label = document.createElement("label");
+        label.className = "field";
+        label.htmlFor = `player-name-${i}`;
+        const caption = document.createElement("span");
+        caption.textContent = `Player ${i + 1}`;
+        const input = document.createElement("input");
+        input.id = `player-name-${i}`;
+        input.maxLength = 16;
+        input.autocomplete = "off";
+        input.value = previous[i] || ["You", "Alex", "Jordan", "Casey"][i];
+        label.append(caption, input);
+        nameList.append(label);
+      }
+    }
+
+    function log(text) {
+      logEntries.unshift(text);
+      logEntries = logEntries.slice(0, 5);
+      const list = document.querySelector("#log");
+      list.replaceChildren();
+      logEntries.forEach(entry => {
+        const item = document.createElement("li");
+        item.textContent = entry;
+        list.append(item);
+      });
+    }
+
+    function render() {
+      // Keep all controls and player summaries synchronized with the current game state.
+      const player = players[current];
+      document.querySelector("#turn-name").textContent = player ? player.name : "Ready to play";
+      document.querySelector("#turn-money").textContent = player ? `$${player.money}` : "—";
+      document.querySelector("#turn-token").textContent = player ? tokens[player.id] : "🎲";
+      document.querySelector("#turn-count").textContent = player ? `Turn ${Math.min(player.turnsTaken + 1, TURNS_PER_PLAYER)} of ${TURNS_PER_PLAYER}` : "";
+      document.querySelector("#die-one").textContent = lastDice[0] || "·";
+      document.querySelector("#die-two").textContent = lastDice[1] || "·";
+      document.querySelector("#player-list").replaceChildren();
+      players.forEach((p, index) => {
+        const row = document.createElement("div");
+        row.className = `player-row${index === current ? " current" : ""}`;
+        const token = document.createElement("span");
+        token.className = "player-token";
+        token.style.background = tokenColors[p.id];
+        token.textContent = tokens[p.id];
+        const name = document.createElement("span");
+        name.textContent = `${p.name} · ${p.properties.length} places`;
+        const cash = document.createElement("span");
+        cash.className = "player-money";
+        cash.textContent = `$${p.money}`;
+        row.append(token, name, cash);
+        document.querySelector("#player-list").append(row);
+      });
+      renderBoard();
+      rollButton.disabled = phase !== "roll";
+      endButton.disabled = phase !== "end";
+      decision.hidden = phase !== "decision";
+    }
+
+    function startGame(names) {
+      players = names.map((name, id) => ({
+        id, name: name.trim() || `Player ${id + 1}`, money: 2000,
+        position: 0, properties: [], jailTurns: 0, turnsTaken: 0
+      }));
+      current = 0;
+      phase = "roll";
+      pendingSpace = null;
+      lastDice = [0, 0];
+      logEntries = [];
+      setup.hidden = true;
+      document.querySelector("#winner").hidden = true;
+      status.textContent = `${players[0].name}, roll the dice!`;
+      log(`${players[0].name} is ready to play!`);
+      render();
+    }
+
+    function pay(player, amount, creditor) {
+      // Players can never pay more than they have; rent goes to its owner when applicable.
+      const paid = Math.min(player.money, amount);
+      player.money -= paid;
+      if (creditor) creditor.money += paid;
+      return paid;
+    }
+
+    function finishGame() {
+      // Final score counts remaining coins plus the listed purchase price of owned spaces.
+      const scores = players.map(player => ({
+        player,
+        score: player.money + player.properties.reduce((total, index) => total + spaces[index].price, 0)
+      }));
+      const highestScore = Math.max(...scores.map(entry => entry.score));
+      const winners = scores.filter(entry => entry.score === highestScore);
+      phase = "finished";
+      document.querySelector("#winner-title").textContent = winners.length > 1
+        ? "It's a tie!"
+        : `${winners[0].player.name} wins!`;
+      document.querySelector("#winner-copy").textContent = winners.length > 1
+        ? `Great game! ${winners.map(entry => entry.player.name).join(" and ")} tied with ${highestScore} points each.`
+        : `${winners[0].player.name} has ${highestScore} points from coins and places. Great playing!`;
+      document.querySelector("#winner").hidden = false;
+      render();
+    }
+
+    function finishAction() {
+      phase = "end";
+      render();
+    }
+
+    function resolveSpace(player, diceTotal) {
+      // Apply the rule for the landed space, then leave the turn ready to be ended.
+      const space = spaces[player.position];
+      if (space.type === "property" || space.type === "transit" || space.type === "utility") {
+        const owner = players.find(other => other.properties.includes(player.position));
+        if (owner && owner.id !== player.id) {
+          // Utility rent uses this roll; transit rent scales with the owner's transit count.
+          const rent = space.type === "utility" ? diceTotal * 10 : space.type === "transit"
+            ? space.rent * Math.max(1, owner.properties.filter(index => spaces[index].type === "transit").length)
+            : space.rent;
+          const paid = pay(player, rent, owner);
+          const shortMessage = paid < rent ? ` You only had $${paid}, so you paid what you could. Keep playing!` : "";
+          log(`${player.name} paid $${paid} rent to ${owner.name} at ${space.name}.`);
+          status.textContent = `${space.name} belongs to ${owner.name}. Rent: $${rent}.${shortMessage}`;
+          finishAction();
+        } else if (!owner) {
+          pendingSpace = player.position;
+          if (player.money >= space.price) {
+            phase = "decision";
+            status.textContent = `${space.name} is available for $${space.price}. Buy it or pass?`;
+            document.querySelector("#buy").textContent = `Buy $${space.price}`;
+            render();
+          } else {
+            status.textContent = `${space.name} costs $${space.price}. Save your coins for next time!`;
+            finishAction();
+          }
+        } else {
+          status.textContent = `You landed on your own ${space.name}.`;
+          finishAction();
+        }
+        return;
+      }
+
+      if (space.type === "start") {
+        status.textContent = `${player.name} landed on Start. Collect $200.`;
+        player.money += 200;
+        log(`${player.name} landed on Start and collected $200.`);
+      } else if (space.type === "tax") {
+        const paid = pay(player, space.amount, null);
+        status.textContent = `You added $${paid} to the Helping Hands fund.${paid < space.amount ? " That's all the coins you had—keep playing!" : ""}`;
+        log(`${player.name} added $${paid} to the Helping Hands fund.`);
+      } else if (space.type === "event") {
+        const card = events[Math.floor(Math.random() * events.length)];
+        if (card.amount < 0) {
+          const paid = pay(player, -card.amount, null);
+          status.textContent = card.text + (paid < -card.amount ? " You paid what you could. Keep playing!" : "");
+        } else {
+          player.money += card.amount;
+          status.textContent = card.text;
+        }
+        log(`${player.name}: ${card.text}`);
+      } else if (space.type === "goToJail") {
+        player.position = 10;
+        player.jailTurns = 1;
+        status.textContent = `${player.name} takes a little rest. Skip one turn, then jump back in!`;
+        log(`${player.name} stopped for a rest.`);
+      } else if (space.type === "jail") {
+        status.textContent = `${player.name} landed at the Rest Stop for a quick visit.`;
+      } else {
+        status.textContent = `${player.name} takes a break at Free Parking.`;
+      }
+      finishAction();
+    }
+
+    function rollDice() {
+      if (phase !== "roll") return;
+      const player = players[current];
+      if (player.jailTurns > 0) {
+        player.jailTurns--;
+        status.textContent = `${player.name} takes a rest this turn. You’ll be back in the game next turn!`;
+        log(`${player.name} took a little rest.`);
+        finishAction();
+        return;
+      }
+      lastDice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+      const total = lastDice[0] + lastDice[1];
+      const oldPosition = player.position;
+      // Modulo wraps movement back to Start; crossing the end of the array earns $200.
+      player.position = (oldPosition + total) % spaces.length;
+      if (oldPosition + total >= spaces.length) {
+        player.money += 200;
+        log(`${player.name} passed Start and collected $200.`);
+      }
+      const space = spaces[player.position];
+      status.textContent = `${player.name} rolled ${lastDice[0]} + ${lastDice[1]} and landed on ${space.name}.`;
+      render();
+      resolveSpace(player, total);
+    }
+
+    function endTurn() {
+      if (phase !== "end") return;
+      // Each player gets a fixed number of turns; only finish once everyone has taken them.
+      players[current].turnsTaken++;
+      if (players.every(player => player.turnsTaken >= TURNS_PER_PLAYER)) {
+        finishGame();
+        return;
+      }
+      let next = current;
+      next = (next + 1) % players.length;
+      current = next;
+      phase = "roll";
+      status.textContent = `${players[current].name}, roll the dice!`;
+      render();
+    }
+
+    playerCount.addEventListener("change", drawNameFields);
+    setupForm.addEventListener("submit", event => {
+      event.preventDefault();
+      startGame([...nameList.querySelectorAll("input")].map(input => input.value));
+    });
+    rollButton.addEventListener("click", rollDice);
+    endButton.addEventListener("click", endTurn);
+    document.querySelector("#buy").addEventListener("click", () => {
+      if (phase !== "decision" || pendingSpace === null) return;
+      const player = players[current];
+      const space = spaces[pendingSpace];
+      player.money -= space.price;
+      player.properties.push(pendingSpace);
+      log(`${player.name} bought ${space.name} for $${space.price}.`);
+      status.textContent = `${space.name} is yours.`;
+      pendingSpace = null;
+      finishAction();
+    });
+    document.querySelector("#pass").addEventListener("click", () => {
+      if (phase !== "decision") return;
+      const space = spaces[pendingSpace];
+      log(`${players[current].name} passed on ${space.name}.`);
+      status.textContent = `You passed on ${space.name}.`;
+      pendingSpace = null;
+      finishAction();
+    });
+    document.querySelector("#new-game").addEventListener("click", () => {
+      document.querySelector("#winner").hidden = true;
+      setup.hidden = false;
+      drawNameFields();
+    });
+    document.querySelector("#play-again").addEventListener("click", () => {
+      document.querySelector("#winner").hidden = true;
+      setup.hidden = false;
+      drawNameFields();
+    });
+
+    drawNameFields();
+    render();
+  </script>
+</body>
+</html>
